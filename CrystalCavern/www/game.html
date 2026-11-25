@@ -582,7 +582,7 @@
      the developer supplies one of their own, and Apple expects it to be
      reachable from inside the app — hence the card at the foot of the menu. */
   const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
-  const VERSION = '1.5';
+  const VERSION = '1.5.1';
 
   /* ================================================================
      Rewarded ads — one seam, four back ends
@@ -5149,6 +5149,16 @@
     if(which === 'bonus'){ S.bonusSeen = Date.now(); }
   }
   for(const k in tabs) tabs[k].addEventListener('click', () => selectTab(k));
+  /* 1.5.1 — the app was opened from the App Store's event card
+     (crystalcavern://event/...): show the Bonus tab, where the seasonal
+     event is. Returns true once done, so the app can stop asking */
+  window.CCLink = {
+    open(tab){
+      if(!tabs[tab] || tabs[tab].hidden) return false;
+      selectTab(tab); refresh();
+      return true;
+    }
+  };
   /* ================================================================
      actions
      ================================================================ */

@@ -25,6 +25,10 @@ struct CrystalCavernApp: App {
                     // 同意の確認 → 追跡許可 → 広告の開始。中身は AdsManager に。
                     Task { await AdsManager.shared.prepareIfNeeded() }
                 }
+                // 1.5.1: App Store のアプリ内イベントの「開く」から来たとき
+                .onOpenURL { url in
+                    GameBridge.openLink(url)
+                }
         }
         // 引数がひとつの書き方です。iOS 17 で新しい形に変わりましたが、
         // このアプリは iOS 16 から動かすので、こちらを使います。

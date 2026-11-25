@@ -175,6 +175,38 @@ final class GameBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         }
     }
 
+    // MARK: - App Store のアプリ内イベントから開いたとき（1.5.1）
+
+    /// まだゲームに伝えられていない「開いてほしいタブ」。
+    /// アプリが閉じていた状態から開かれたときは、ページの読み込みが
+    /// 終わるまで待ってから伝えます。
+    private static var pendingTab: String?
+
+    /// crystalcavern://event/... で開かれたら、ゲームの「ボーナス」タブを開きます。
+    /// ほかの名前のリンクは何もしません。
+    static func openLink(_ url: URL) {
+        guard url.scheme?.lowercased() == "crystalcavern" else { return }
+        pendingTab = "bonus"
+        current?.sendPendingTab()
+    }
+
+    /// 待っているタブがあれば、ゲームへ伝えます。ゲームが「開けた」と
+    /// 答えたら（true）、待ちを消します。
+    func sendPendingTab() {
+        guard let tab = GameBridge.pendingTab, let webView = webView else { return }
+        let js = "window.CCLink && window.CCLink.open ? window.CCLink.open('\(tab)') : false;"
+        DispatchQueue.main.async {
+            webView.evaluateJavaScript(js) { result, _ in
+                if (result as? Bool) == true { GameBridge.pendingTab = nil }
+            }
+        }
+    }
+
+    /// ページの読み込みが終わったとき。待っているタブがあれば、ここで伝えます。
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        sendPendingTab()
+    }
+
     // MARK: - 画面遷移の制御
 
     func webView(_ webView: WKWebView,
