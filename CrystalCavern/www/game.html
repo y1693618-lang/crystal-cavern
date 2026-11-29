@@ -123,6 +123,9 @@
     align-items:flex-end;flex:1 1 9rem;min-width:0;max-width:22rem}
   .stage-name{font-family:var(--font-display);font-size:var(--t-19);letter-spacing:.05em;
     color:var(--stage-color,var(--amethyst));line-height:1.15;max-width:100%;overflow-wrap:anywhere}
+  /* 1.6: the chosen title, small, above the seam name */
+  .stage-title{font-size:var(--t-11);color:var(--gold);letter-spacing:.06em;font-weight:700;line-height:1.2;
+    max-width:100%;overflow-wrap:anywhere}
   .meter{width:clamp(96px,30vw,168px);max-width:100%;height:6px;border-radius:99px;background:var(--line-soft);border:1px solid var(--line);overflow:hidden}
   .meter i{display:block;height:100%;background:var(--stage-color,var(--amethyst));transition:width .35s ease}
   .meter-label{font-size:var(--t-11);color:var(--ink-dim);letter-spacing:.02em;font-weight:500;
@@ -347,6 +350,32 @@
   .quest-row.done .qn{color:var(--ink-faint)}
   .quest-row.done .qp{color:var(--cyan)}
   .res-list{display:flex;flex-direction:column;gap:7px}
+  /* 1.6: buy-all sits in the amount row; two lines are allowed for long words */
+  .qty.buyall{flex:1.8;font-family:var(--font-body);font-size:var(--t-12);line-height:1.2;padding:5px 6px;color:var(--ink-dim)}
+  .qty.buyall:disabled{opacity:.45;cursor:default}
+  /* 1.6: crystal garden */
+  .gplot{padding:9px 0;border-bottom:1px solid var(--line-soft)}
+  .gplot:last-of-type{border-bottom:0}
+  .gplot .gtop{display:flex;justify-content:space-between;gap:10px;font-size:var(--t-13)}
+  .gplot .gtop span:last-child{font-family:var(--font-num);font-weight:600;color:var(--ink);white-space:nowrap}
+  .gbar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:6px}
+  .gbar i{height:9px;border-radius:3px;background:var(--line-soft);border:1px solid var(--line)}
+  .gbar i.on{background:var(--cyan);border-color:var(--cyan)}
+  .shelf{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px;min-height:4px}
+  .shelf svg{display:block}
+  /* 1.6: titles */
+  .tl-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line-soft);font-size:var(--t-13)}
+  .tl-row:last-child{border-bottom:0}
+  .tl-row .tn{min-width:0;overflow-wrap:anywhere}
+  .tl-row .tn b{display:block}
+  .tl-row .tn span{display:block;font-size:var(--t-12);color:var(--ink-faint)}
+  .tl-row .tp{font-family:var(--font-num);font-weight:600;color:var(--ink);white-space:nowrap}
+  .tl-row.got .tp{color:var(--cyan)}
+  .tl-row:not(.got) .tn b{color:var(--ink-faint)}
+  #titleGrid .opt{flex:1 1 150px}
+  details.tl-all{margin-top:10px}
+  details.tl-all summary{cursor:pointer;color:var(--ink);font-weight:700;padding:8px 0;min-height:44px;display:flex;align-items:center}
+  details.tl-all summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 
   .card{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:15px 16px;font-size:var(--t-13);color:var(--ink-dim);line-height:1.8}
   .card h3{margin:0 0 10px;font-family:var(--font-display);font-size:var(--t-17);color:var(--ink);letter-spacing:.04em;font-weight:400}
@@ -475,6 +504,7 @@
       <div class="rate" id="rate"></div>
     </div>
     <div class="stage-badge" id="badge">
+      <div class="stage-title" id="titleBadge" hidden></div>
       <div class="stage-name" id="stageName">石英</div>
       <div class="meter" id="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="meterFill" style="width:0%"></i></div>
       <div class="meter-label" id="meterLabel"></div>
@@ -582,7 +612,7 @@
      the developer supplies one of their own, and Apple expects it to be
      reachable from inside the app — hence the card at the foot of the menu. */
   const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
-  const VERSION = '1.5.1';
+  const VERSION = '1.6';
 
   /* ================================================================
      Rewarded ads — one seam, four back ends
@@ -3479,6 +3509,441 @@
     Object.assign(T[k], x);
   }
 
+  /* 1.6 — 100 seams (the 12th renamed Sealstone), strata, tailwind */
+  const T16 = {
+  ja:{
+    stages:['石英','紫水晶','蛍石','黄玉','紅玉','黒曜石','虹晶','深淵晶','星核晶','虚空晶','黎明晶','封晶','翡翠','瑪瑙','柘榴石','橄欖石','月長石','日長石','孔雀石','瑠璃','碧玉','電気石','藍晶石','天青石','藍銅鉱','辰砂','黄鉄鉱','方解石','魚眼石','葡萄石','天河石','金紅石','尖晶石','紅柱石','霜晶','露晶','霞晶','霧晶','雲晶','雨晶','疾風晶','嵐晶','雷晶','凪晶','陽晶','潮晶','潮渦晶','泡晶','珊瑚晶','砂晶','泉晶','森晶','樹晶','根晶','岩晶','溶岩晶','静晶','灯晶','影晶','鏡晶','眠晶','幻晶','憶晶','古晶','化石晶','時晶','祈晶','夕晶','月晶','星屑晶','流星晶','彗星晶','月虹晶','極光晶','日蝕晶','星雲晶','銀河晶','天球晶','青竜晶','朱雀晶','白虎晶','玄武晶','黄竜晶','麒麟晶','鳳凰晶','霊亀晶','応竜晶','蓬莱晶','桃源晶','灼晶','圧晶','鉄晶','無垢晶','明晶','原初晶','創世晶','永久晶','核心晶','根源晶','地心晶'],
+    stratumSeam:(s,n)=>'第'+s+'地層・'+n, stratumN:s=>'第'+s+'地層',
+    nextWait:(n,t)=>'次は '+n+'（地層が落ち着くまで あと '+t+'）',
+    quakeKicker:'地殻変動', quakeTitle:s=>'第'+s+'地層が開いた', quakeSub:n=>'洞窟の景色が変わった。地脈 +'+n,
+    tailTitle:'追い風', tailSub:m=>'久しぶりなので、'+m+'分間 結晶の収入が2倍です', tailChip:'追い風 ×2',
+    howto2:o=>'累計の採掘量が増えると鉱脈が変わり、結晶の色と形が変化します。最初は石英から虹晶までの'+o+'種類。再結晶するたびに奥の鉱脈がひとつずつ開き、封晶までの12種類がそろいます。',
+    howtoDeep:['封晶の先へ','封晶の先には、さらに88の鉱脈が続きます（全部で100）。13番目からは再結晶しなくても進めますが、新しい鉱脈に着いてから2日たつまで、次の鉱脈には入れません（地層が落ち着くのを待ちます）。100番目の地心晶に着くと地殻変動が起き、何も失わずに次の地層へ進めます。1日以上あけて戻ってくると「追い風」で、しばらく結晶の収入が2倍になります。'],
+  },
+  en:{
+    stages:['Quartz','Amethyst','Fluorite','Topaz','Ruby','Obsidian','Prism','Abyssite','Starcore','Voidglass','Dawnstone','Sealstone','Jade','Agate','Garnet','Peridot','Moonstone','Sunstone','Malachite','Lapis lazuli','Jasper','Tourmaline','Kyanite','Celestine','Azurite','Cinnabar','Pyrite','Calcite','Apophyllite','Prehnite','Amazonite','Rutile','Spinel','Andalusite','Frost crystal','Dew crystal','Haze crystal','Mist crystal','Cloud crystal','Rain crystal','Gale crystal','Storm crystal','Thunder crystal','Calm crystal','Sunbeam crystal','Tide crystal','Whirlpool crystal','Foam crystal','Coral crystal','Sand crystal','Wellspring crystal','Forest crystal','Tree crystal','Root crystal','Bedrock crystal','Lava crystal','Silence crystal','Lantern crystal','Shadow crystal','Mirror crystal','Slumber crystal','Illusion crystal','Memory crystal','Ancient crystal','Fossil crystal','Time crystal','Prayer crystal','Dusk crystal','Moon crystal','Stardust crystal','Meteor crystal','Comet crystal','Moonbow crystal','Aurora crystal','Eclipse crystal','Nebula crystal','Galaxy crystal','Firmament crystal','Azure Dragon crystal','Vermilion Bird crystal','White Tiger crystal','Black Tortoise crystal','Yellow Dragon crystal','Qilin crystal','Phoenix crystal','Spirit Turtle crystal','Winged Dragon crystal','Penglai crystal','Arcadia crystal','Scorch crystal','Pressure crystal','Iron crystal','Pure crystal','Radiant crystal','Primordial crystal','Genesis crystal','Eternal crystal','Nucleus crystal','Origin crystal','Earthheart crystal'],
+    stratumSeam:(s,n)=>'Stratum '+s+' · '+n, stratumN:s=>'Stratum '+s,
+    nextWait:(n,t)=>'Next: '+n+' (the rock is settling: '+t+' left)',
+    quakeKicker:'EARTHQUAKE', quakeTitle:s=>'Stratum '+s+' is open', quakeSub:n=>'The cave looks different now. Ley +'+n,
+    tailTitle:'Tailwind', tailSub:m=>'Welcome back! For '+m+' minutes, crystal income is doubled', tailChip:'Tailwind ×2',
+    howto2:o=>'As your all-time total grows, the seam changes and so do the colour and shape of the crystal. You start with '+o+' seams, from Quartz to Prism. Each rebirth opens one more, up to the 12th, Sealstone.',
+    howtoDeep:['Beyond Sealstone','Past Sealstone, 88 more seams go on (100 in all). From the 13th you can go deeper without rebirthing, but after reaching a new seam you have to wait 2 days before entering the next one while the rock settles. At the 100th, Earthheart crystal, an earthquake opens the next stratum and you keep everything. Come back after a day or more away and a tailwind doubles your crystal income for a while.'],
+  },
+  zh:{
+    stages:['石英','紫水晶','萤石','黄玉','红宝石','黑曜石','虹晶','深渊晶','星核晶','虚空晶','黎明晶','封晶','翡翠','玛瑙','石榴石','橄榄石','月长石','日长石','孔雀石','青金石','碧玉','电气石','蓝晶石','天青石','蓝铜矿','辰砂','黄铁矿','方解石','鱼眼石','葡萄石','天河石','金红石','尖晶石','红柱石','霜晶','露晶','霞晶','雾晶','云晶','雨晶','疾风晶','风暴晶','雷晶','平波晶','阳晶','潮晶','潮涡晶','泡晶','珊瑚晶','砂晶','泉晶','森晶','树晶','根晶','岩晶','熔岩晶','静晶','灯晶','影晶','镜晶','眠晶','幻晶','忆晶','古晶','化石晶','时晶','祈晶','夕晶','月晶','星屑晶','流星晶','彗星晶','月虹晶','极光晶','日蚀晶','星云晶','银河晶','天球晶','青龙晶','朱雀晶','白虎晶','玄武晶','黄龙晶','麒麟晶','凤凰晶','灵龟晶','应龙晶','蓬莱晶','桃源晶','灼晶','压晶','铁晶','无垢晶','明晶','原初晶','创世晶','永久晶','核心晶','根源晶','地心晶'],
+    stratumSeam:(s,n)=>'第'+s+'地层・'+n, stratumN:s=>'第'+s+'地层',
+    nextWait:(n,t)=>'下一个：'+n+'（地层稳定还需 '+t+'）',
+    quakeKicker:'地壳变动', quakeTitle:s=>'第'+s+'地层开启了', quakeSub:n=>'洞窟的景色变了。地脉 +'+n,
+    tailTitle:'顺风', tailSub:m=>'欢迎回来！'+m+'分钟内结晶收入翻倍', tailChip:'顺风 ×2',
+    howto2:o=>'累计采掘量增加后，矿脉会改变，结晶的颜色和形状也会变化。最初有从石英到虹晶的'+o+'种。每次重结晶都会多开启一条更深的矿脉，直到第12条封晶。',
+    howtoDeep:['封晶之后','封晶之后还有88条矿脉（共100条）。从第13条开始，不重结晶也能前进，但到达新矿脉后要等2天才能进入下一条（等待地层稳定）。到达第100条地心晶时会发生地壳变动，什么都不会失去，就能进入下一个地层。隔一天以上再回来，会有“顺风”，一段时间内结晶收入翻倍。'],
+  },
+  zht:{
+    stages:['石英','紫水晶','螢石','黃玉','紅寶石','黑曜石','虹晶','深淵晶','星核晶','虛空晶','黎明晶','封晶','翡翠','瑪瑙','石榴石','橄欖石','月長石','日長石','孔雀石','青金石','碧玉','電氣石','藍晶石','天青石','藍銅礦','辰砂','黃鐵礦','方解石','魚眼石','葡萄石','天河石','金紅石','尖晶石','紅柱石','霜晶','露晶','霞晶','霧晶','雲晶','雨晶','疾風晶','風暴晶','雷晶','平波晶','陽晶','潮晶','潮渦晶','泡晶','珊瑚晶','砂晶','泉晶','森晶','樹晶','根晶','岩晶','熔岩晶','靜晶','燈晶','影晶','鏡晶','眠晶','幻晶','憶晶','古晶','化石晶','時晶','祈晶','夕晶','月晶','星屑晶','流星晶','彗星晶','月虹晶','極光晶','日蝕晶','星雲晶','銀河晶','天球晶','青龍晶','朱雀晶','白虎晶','玄武晶','黃龍晶','麒麟晶','鳳凰晶','靈龜晶','應龍晶','蓬萊晶','桃源晶','灼晶','壓晶','鐵晶','無垢晶','明晶','原初晶','創世晶','永久晶','核心晶','根源晶','地心晶'],
+    stratumSeam:(s,n)=>'第'+s+'地層・'+n, stratumN:s=>'第'+s+'地層',
+    nextWait:(n,t)=>'下一個：'+n+'（地層穩定還需 '+t+'）',
+    quakeKicker:'地殼變動', quakeTitle:s=>'第'+s+'地層開啟了', quakeSub:n=>'洞窟的景色變了。地脈 +'+n,
+    tailTitle:'順風', tailSub:m=>'歡迎回來！'+m+'分鐘內結晶收入加倍', tailChip:'順風 ×2',
+    howto2:o=>'累計採掘量增加後，礦脈會改變，結晶的顏色和形狀也會變化。一開始有從石英到虹晶的'+o+'種。每次重結晶都會多開啟一條更深的礦脈，直到第12條封晶。',
+    howtoDeep:['封晶之後','封晶之後還有88條礦脈（共100條）。從第13條開始，不重結晶也能前進，但到達新礦脈後要等2天才能進入下一條（等待地層穩定）。到達第100條地心晶時會發生地殼變動，什麼都不會失去，就能進入下一個地層。隔一天以上再回來，會有「順風」，一段時間內結晶收入加倍。'],
+  },
+  ko:{
+    stages:['석영','자수정','형석','황옥','홍옥','흑요석','무지개 결정','심연 결정','성핵 결정','허공 결정','여명 결정','봉인 결정','비취','마노','석류석','감람석','월장석','일장석','공작석','청금석','벽옥','전기석','남정석','천청석','남동석','진사','황철석','방해석','어안석','포도석','천하석','금홍석','첨정석','홍주석','서리 결정','이슬 결정','아지랑이 결정','안개 결정','구름 결정','비 결정','질풍 결정','폭풍 결정','번개 결정','무풍 결정','햇살 결정','조수 결정','소용돌이 결정','물거품 결정','산호 결정','모래 결정','샘 결정','숲 결정','나무 결정','뿌리 결정','암반 결정','용암 결정','고요 결정','등불 결정','그림자 결정','거울 결정','잠 결정','환영 결정','기억 결정','고대 결정','화석 결정','시간 결정','기도 결정','노을 결정','달 결정','별가루 결정','유성 결정','혜성 결정','달무지개 결정','오로라 결정','일식 결정','성운 결정','은하 결정','천구 결정','청룡 결정','주작 결정','백호 결정','현무 결정','황룡 결정','기린 결정','봉황 결정','영귀 결정','응룡 결정','봉래 결정','도원 결정','작열 결정','압력 결정','철 결정','무구 결정','광명 결정','태초 결정','창세 결정','영원 결정','핵심 결정','근원 결정','지심 결정'],
+    stratumSeam:(s,n)=>'제'+s+'지층 · '+n, stratumN:s=>'제'+s+'지층',
+    nextWait:(n,t)=>'다음: '+n+' (지층이 안정될 때까지 '+t+' 남음)',
+    quakeKicker:'지각 변동', quakeTitle:s=>'제'+s+'지층이 열렸습니다', quakeSub:n=>'동굴의 풍경이 바뀌었습니다. 지맥 +'+n,
+    tailTitle:'순풍', tailSub:m=>'오랜만이네요! '+m+'분 동안 결정 수입이 2배입니다', tailChip:'순풍 ×2',
+    howto2:o=>'누적 채굴량이 늘면 광맥이 바뀌고, 결정의 색과 모양도 변합니다. 처음에는 석영부터 무지개 결정까지 '+o+'종류. 재결정할 때마다 더 깊은 광맥이 하나씩 열려, 12번째 봉인 결정까지 모입니다.',
+    howtoDeep:['봉인 결정 너머','봉인 결정 너머에는 88개의 광맥이 더 이어집니다(모두 100개). 13번째부터는 재결정하지 않아도 나아갈 수 있지만, 새 광맥에 도착한 뒤 2일이 지나야 다음 광맥에 들어갈 수 있습니다(지층이 안정되기를 기다립니다). 100번째 지심 결정에 도착하면 지각 변동이 일어나, 아무것도 잃지 않고 다음 지층으로 나아갑니다. 하루 이상 쉬었다가 돌아오면 「순풍」으로 한동안 결정 수입이 2배가 됩니다.'],
+  },
+  es:{
+    stages:['Cuarzo','Amatista','Fluorita','Topacio','Rubí','Obsidiana','Prisma','Abisita','Núcleo estelar','Vidrio del vacío','Piedra del alba','Piedra del sello','Jade','Ágata','Granate','Peridoto','Piedra de luna','Piedra de sol','Malaquita','Lapislázuli','Jaspe','Turmalina','Cianita','Celestina','Azurita','Cinabrio','Pirita','Calcita','Apofilita','Prehnita','Amazonita','Rutilo','Espinela','Andalucita','Cristal de escarcha','Cristal de rocío','Cristal de calima','Cristal de niebla','Cristal de nube','Cristal de lluvia','Cristal de vendaval','Cristal de tormenta','Cristal de trueno','Cristal de calma','Cristal de rayo de sol','Cristal de marea','Cristal de remolino','Cristal de espuma','Cristal de coral','Cristal de arena','Cristal de manantial','Cristal de bosque','Cristal de árbol','Cristal de raíz','Cristal de roca madre','Cristal de lava','Cristal de silencio','Cristal de farol','Cristal de sombra','Cristal de espejo','Cristal de sueño','Cristal de ilusión','Cristal de memoria','Cristal antiguo','Cristal fósil','Cristal del tiempo','Cristal de plegaria','Cristal del ocaso','Cristal de luna','Cristal de polvo estelar','Cristal de meteoro','Cristal de cometa','Cristal de arco lunar','Cristal de aurora polar','Cristal de eclipse','Cristal de nebulosa','Cristal de galaxia','Cristal del firmamento','Cristal del Dragón Azul','Cristal del Ave Bermellón','Cristal del Tigre Blanco','Cristal de la Tortuga Negra','Cristal del Dragón Amarillo','Cristal de qilin','Cristal de fénix','Cristal de la Tortuga Espiritual','Cristal del Dragón Alado','Cristal de Penglai','Cristal de Arcadia','Cristal abrasador','Cristal de presión','Cristal de hierro','Cristal puro','Cristal radiante','Cristal primordial','Cristal del génesis','Cristal eterno','Cristal del núcleo','Cristal del origen','Cristal del corazón de la Tierra'],
+    stratumSeam:(s,n)=>'Estrato '+s+' · '+n, stratumN:s=>'Estrato '+s,
+    nextWait:(n,t)=>'Siguiente: '+n+' (la roca se está asentando: faltan '+t+')',
+    quakeKicker:'TERREMOTO', quakeTitle:s=>'Se ha abierto el estrato '+s, quakeSub:n=>'La cueva ha cambiado de aspecto. Línea telúrica +'+n,
+    tailTitle:'Viento a favor', tailSub:m=>'¡Bienvenido de nuevo! Durante '+m+' minutos, los cristales que ganas se duplican', tailChip:'Viento a favor ×2',
+    howto2:o=>'Al crecer tu total histórico, cambia la veta y también el color y la forma del cristal. Empiezas con '+o+' vetas, de Cuarzo a Prisma. Cada renacer abre una más, hasta la 12.ª, Piedra del sello.',
+    howtoDeep:['Más allá de la Piedra del sello','Tras la Piedra del sello siguen 88 vetas más (100 en total). Desde la 13.ª puedes avanzar sin renacer, pero al llegar a una veta nueva hay que esperar 2 días para entrar en la siguiente mientras la roca se asienta. En la 100.ª, el Cristal del corazón de la Tierra, un terremoto abre el siguiente estrato y no pierdes nada. Si vuelves tras un día o más, el viento a favor duplica tus cristales durante un rato.'],
+  },
+  fr:{
+    stages:['Quartz','Améthyste','Fluorite','Topaze','Rubis','Obsidienne','Prisme','Abyssite','Cœur d’étoile','Verre du vide','Pierre d’aube','Pierre du sceau','Jade','Agate','Grenat','Péridot','Pierre de lune','Pierre de soleil','Malachite','Lapis-lazuli','Jaspe','Tourmaline','Cyanite','Célestine','Azurite','Cinabre','Pyrite','Calcite','Apophyllite','Préhnite','Amazonite','Rutile','Spinelle','Andalousite','Cristal de givre','Cristal de rosée','Cristal de brume','Cristal de brouillard','Cristal de nuage','Cristal de pluie','Cristal de bourrasque','Cristal de tempête','Cristal de foudre','Cristal d’accalmie','Cristal de rayon de soleil','Cristal de marée','Cristal de tourbillon','Cristal d’écume','Cristal de corail','Cristal de sable','Cristal de source','Cristal de forêt','Cristal d’arbre','Cristal de racine','Cristal de socle','Cristal de lave','Cristal de silence','Cristal de lanterne','Cristal d’ombre','Cristal de miroir','Cristal de sommeil','Cristal d’illusion','Cristal de mémoire','Cristal ancien','Cristal fossile','Cristal du temps','Cristal de prière','Cristal du crépuscule','Cristal de lune','Cristal de poussière d’étoiles','Cristal de météore','Cristal de comète','Cristal d’arc-en-ciel lunaire','Cristal d’aurore boréale','Cristal d’éclipse','Cristal de nébuleuse','Cristal de galaxie','Cristal du firmament','Cristal du Dragon azur','Cristal de l’Oiseau vermillon','Cristal du Tigre blanc','Cristal de la Tortue noire','Cristal du Dragon jaune','Cristal de qilin','Cristal de phénix','Cristal de la Tortue spirituelle','Cristal du Dragon ailé','Cristal de Penglai','Cristal d’Arcadie','Cristal ardent','Cristal de pression','Cristal de fer','Cristal pur','Cristal radieux','Cristal primordial','Cristal de la genèse','Cristal éternel','Cristal du noyau','Cristal de l’origine','Cristal du cœur de la Terre'],
+    stratumSeam:(s,n)=>'Strate '+s+' · '+n, stratumN:s=>'Strate '+s,
+    nextWait:(n,t)=>'Suivant : '+n+' (la roche se stabilise : encore '+t+')',
+    quakeKicker:'SÉISME', quakeTitle:s=>'La strate '+s+' est ouverte', quakeSub:n=>'La grotte a changé d’aspect. Ligne tellurique +'+n,
+    tailTitle:'Vent arrière', tailSub:m=>'Bon retour ! Pendant '+m+' minutes, vos gains de cristaux sont doublés', tailChip:'Vent arrière ×2',
+    howto2:o=>'Quand votre total cumulé augmente, le filon change, ainsi que la couleur et la forme du cristal. Vous commencez avec '+o+' filons, du Quartz au Prisme. Chaque renaissance en ouvre un de plus, jusqu’au 12e, la Pierre du sceau.',
+    howtoDeep:['Au-delà de la Pierre du sceau','Après la Pierre du sceau, 88 filons de plus vous attendent (100 en tout). À partir du 13e, vous avancez sans renaissance, mais une fois arrivé à un nouveau filon, il faut attendre 2 jours avant d’entrer dans le suivant, le temps que la roche se stabilise. Au 100e, le Cristal du cœur de la Terre, un séisme ouvre la strate suivante et vous ne perdez rien. Si vous revenez après un jour ou plus, le vent arrière double vos gains de cristaux pendant un moment.'],
+  },
+  de:{
+    stages:['Quarz','Amethyst','Fluorit','Topas','Rubin','Obsidian','Prisma','Abyssit','Sternkern','Leerenglas','Morgenstein','Siegelstein','Jade','Achat','Granat','Peridot','Mondstein','Sonnenstein','Malachit','Lapislazuli','Jaspis','Turmalin','Kyanit','Coelestin','Azurit','Zinnober','Pyrit','Calcit','Apophyllit','Prehnit','Amazonit','Rutil','Spinell','Andalusit','Frostkristall','Taukristall','Dunstkristall','Nebelkristall','Wolkenkristall','Regenkristall','Böenkristall','Sturmkristall','Donnerkristall','Flautenkristall','Sonnenstrahlkristall','Gezeitenkristall','Strudelkristall','Schaumkristall','Korallenkristall','Sandkristall','Quellkristall','Waldkristall','Baumkristall','Wurzelkristall','Urgesteinkristall','Lavakristall','Stillekristall','Laternenkristall','Schattenkristall','Spiegelkristall','Schlummerkristall','Illusionskristall','Erinnerungskristall','Altertumskristall','Fossilkristall','Zeitkristall','Gebetskristall','Abendkristall','Mondkristall','Sternenstaubkristall','Meteorkristall','Kometenkristall','Mondregenbogenkristall','Polarlichtkristall','Finsterniskristall','Sternnebelkristall','Galaxienkristall','Firmamentkristall','Kristall des Azurdrachen','Kristall des Zinnobervogels','Kristall des Weißen Tigers','Kristall der Schwarzen Schildkröte','Kristall des Gelben Drachen','Qilin-Kristall','Phönixkristall','Kristall der Geisterschildkröte','Kristall des Flügeldrachen','Penglai-Kristall','Arkadienkristall','Glutkristall','Druckkristall','Eisenkristall','Reinkristall','Leuchtkristall','Urkristall','Genesiskristall','Ewigkeitskristall','Kernkristall','Ursprungskristall','Erdherzkristall'],
+    stratumSeam:(s,n)=>'Schicht '+s+' · '+n, stratumN:s=>'Schicht '+s,
+    nextWait:(n,t)=>'Als Nächstes: '+n+' (das Gestein setzt sich: noch '+t+')',
+    quakeKicker:'ERDBEBEN', quakeTitle:s=>'Schicht '+s+' ist offen', quakeSub:n=>'Die Höhle sieht jetzt anders aus. Erdader +'+n,
+    tailTitle:'Rückenwind', tailSub:m=>'Willkommen zurück! '+m+' Minuten lang verdoppeln sich deine Kristalle', tailChip:'Rückenwind ×2',
+    howto2:o=>'Wächst deine Gesamtsumme, wechselt die Ader – und mit ihr Farbe und Form des Kristalls. Zu Beginn gibt es '+o+' Adern, von Quarz bis Prisma. Jeder Neustart öffnet eine weitere, bis zur 12., dem Siegelstein.',
+    howtoDeep:['Jenseits des Siegelsteins','Hinter dem Siegelstein folgen 88 weitere Adern (insgesamt 100). Ab der 13. kommst du ohne Neustart weiter, musst aber nach jeder neuen Ader 2 Tage warten, bis sich das Gestein gesetzt hat. Bei der 100., dem Erdherzkristall, öffnet ein Erdbeben die nächste Schicht – und du behältst alles. Kommst du nach einem Tag oder länger zurück, verdoppelt Rückenwind eine Weile deine Kristalle.'],
+  },
+  it:{
+    stages:['Quarzo','Ametista','Fluorite','Topazio','Rubino','Ossidiana','Prisma','Abissite','Cuore stellare','Vetro del vuoto','Pietra dell’alba','Pietra del sigillo','Giada','Agata','Granato','Peridoto','Pietra di luna','Pietra del sole','Malachite','Lapislazzuli','Diaspro','Tormalina','Cianite','Celestina','Azzurrite','Cinabro','Pirite','Calcite','Apofillite','Prehnite','Amazzonite','Rutilo','Spinello','Andalusite','Cristallo di brina','Cristallo di rugiada','Cristallo di foschia','Cristallo di nebbia','Cristallo di nuvola','Cristallo di pioggia','Cristallo di raffica','Cristallo di tempesta','Cristallo di tuono','Cristallo di bonaccia','Cristallo di raggio di sole','Cristallo di marea','Cristallo di vortice','Cristallo di schiuma','Cristallo di corallo','Cristallo di sabbia','Cristallo di sorgente','Cristallo di foresta','Cristallo d’albero','Cristallo di radice','Cristallo di roccia madre','Cristallo di lava','Cristallo del silenzio','Cristallo di lanterna','Cristallo d’ombra','Cristallo di specchio','Cristallo del sonno','Cristallo d’illusione','Cristallo della memoria','Cristallo antico','Cristallo fossile','Cristallo del tempo','Cristallo di preghiera','Cristallo del tramonto','Cristallo di luna','Cristallo di polvere di stelle','Cristallo di meteora','Cristallo di cometa','Cristallo d’arcobaleno lunare','Cristallo d’aurora boreale','Cristallo d’eclissi','Cristallo di nebulosa','Cristallo di galassia','Cristallo del firmamento','Cristallo del Drago Azzurro','Cristallo dell’Uccello Vermiglio','Cristallo della Tigre Bianca','Cristallo della Tartaruga Nera','Cristallo del Drago Giallo','Cristallo di qilin','Cristallo di fenice','Cristallo della Tartaruga Spirituale','Cristallo del Drago Alato','Cristallo di Penglai','Cristallo d’Arcadia','Cristallo ardente','Cristallo di pressione','Cristallo di ferro','Cristallo puro','Cristallo radioso','Cristallo primordiale','Cristallo della genesi','Cristallo eterno','Cristallo del nucleo','Cristallo dell’origine','Cristallo del cuore della Terra'],
+    stratumSeam:(s,n)=>'Strato '+s+' · '+n, stratumN:s=>'Strato '+s,
+    nextWait:(n,t)=>'Prossimo: '+n+' (la roccia si sta assestando: mancano '+t+')',
+    quakeKicker:'TERREMOTO', quakeTitle:s=>'Lo strato '+s+' è aperto', quakeSub:n=>'La grotta ha un aspetto nuovo. Linea tellurica +'+n,
+    tailTitle:'Vento in poppa', tailSub:m=>'Bentornato! Per '+m+' minuti i cristalli guadagnati raddoppiano', tailChip:'Vento in poppa ×2',
+    howto2:o=>'Quando il totale complessivo cresce, la vena cambia e con lei il colore e la forma del cristallo. All’inizio ci sono '+o+' vene, dal Quarzo al Prisma. Ogni rinascita ne apre un’altra, fino alla 12ª, la Pietra del sigillo.',
+    howtoDeep:['Oltre la Pietra del sigillo','Dopo la Pietra del sigillo ci sono altre 88 vene (100 in tutto). Dalla 13ª puoi avanzare senza rinascere, ma dopo aver raggiunto una nuova vena devi aspettare 2 giorni prima di entrare nella successiva, mentre la roccia si assesta. Alla 100ª, il Cristallo del cuore della Terra, un terremoto apre lo strato successivo e non perdi nulla. Se torni dopo un giorno o più, il vento in poppa raddoppia per un po’ i cristalli guadagnati.'],
+  },
+  pt:{
+    stages:['Quartzo','Ametista','Fluorita','Topázio','Rubi','Obsidiana','Prisma','Abissita','Núcleo estelar','Vidro do vazio','Pedra da aurora','Pedra do selo','Jade','Ágata','Granada','Peridoto','Pedra da lua','Pedra do sol','Malaquita','Lápis-lazúli','Jaspe','Turmalina','Cianita','Celestita','Azurita','Cinábrio','Pirita','Calcita','Apofilita','Prehnita','Amazonita','Rutilo','Espinélio','Andaluzita','Cristal de geada','Cristal de orvalho','Cristal de bruma','Cristal de neblina','Cristal de nuvem','Cristal de chuva','Cristal de ventania','Cristal de tempestade','Cristal de trovão','Cristal de calmaria','Cristal de raio de sol','Cristal de maré','Cristal de redemoinho','Cristal de espuma','Cristal de coral','Cristal de areia','Cristal de nascente','Cristal de floresta','Cristal de árvore','Cristal de raiz','Cristal de rocha-mãe','Cristal de lava','Cristal do silêncio','Cristal de lanterna','Cristal de sombra','Cristal de espelho','Cristal do sono','Cristal de ilusão','Cristal da memória','Cristal antigo','Cristal fóssil','Cristal do tempo','Cristal de prece','Cristal do entardecer','Cristal da lua','Cristal de poeira estelar','Cristal de meteoro','Cristal de cometa','Cristal de arco-íris lunar','Cristal de aurora boreal','Cristal de eclipse','Cristal de nebulosa','Cristal de galáxia','Cristal do firmamento','Cristal do Dragão Azul','Cristal do Pássaro Vermelhão','Cristal do Tigre Branco','Cristal da Tartaruga Negra','Cristal do Dragão Amarelo','Cristal de qilin','Cristal de fênix','Cristal da Tartaruga Espiritual','Cristal do Dragão Alado','Cristal de Penglai','Cristal da Arcádia','Cristal abrasador','Cristal de pressão','Cristal de ferro','Cristal puro','Cristal radiante','Cristal primordial','Cristal da gênese','Cristal eterno','Cristal do núcleo','Cristal da origem','Cristal do coração da Terra'],
+    stratumSeam:(s,n)=>'Estrato '+s+' · '+n, stratumN:s=>'Estrato '+s,
+    nextWait:(n,t)=>'Próximo: '+n+' (a rocha está assentando: faltam '+t+')',
+    quakeKicker:'TERREMOTO', quakeTitle:s=>'O estrato '+s+' foi aberto', quakeSub:n=>'A caverna mudou de aparência. Linha telúrica +'+n,
+    tailTitle:'Vento a favor', tailSub:m=>'Que bom ter você de volta! Por '+m+' minutos, os cristais que você ganha dobram', tailChip:'Vento a favor ×2',
+    howto2:o=>'Conforme o total acumulado cresce, o veio muda, e com ele a cor e a forma do cristal. No começo são '+o+' veios, do Quartzo ao Prisma. Cada renascimento abre mais um, até o 12º, a Pedra do selo.',
+    howtoDeep:['Além da Pedra do selo','Depois da Pedra do selo vêm mais 88 veios (100 no total). A partir do 13º você avança sem renascer, mas ao chegar a um veio novo é preciso esperar 2 dias para entrar no próximo, enquanto a rocha assenta. No 100º, o Cristal do coração da Terra, um terremoto abre o próximo estrato e você não perde nada. Se voltar depois de um dia ou mais, o vento a favor dobra seus cristais por um tempo.'],
+  },
+  nl:{
+    stages:['Kwarts','Amethist','Fluoriet','Topaas','Robijn','Obsidiaan','Prisma','Abyssiet','Sterrenkern','Leegteglas','Dageraadsteen','Zegelsteen','Jade','Agaat','Granaat','Peridoot','Maansteen','Zonnesteen','Malachiet','Lapis lazuli','Jaspis','Toermalijn','Kyaniet','Celestien','Azuriet','Cinnaber','Pyriet','Calciet','Apofylliet','Prehniet','Amazoniet','Rutiel','Spinel','Andalusiet','Rijpkristal','Dauwkristal','Waaskristal','Mistkristal','Wolkkristal','Regenkristal','Windvlaagkristal','Stormkristal','Donderkristal','Windstiltekristal','Zonnestraalkristal','Getijdenkristal','Draaikolkkristal','Schuimkristal','Koraalkristal','Zandkristal','Bronkristal','Woudkristal','Boomkristal','Wortelkristal','Moedergesteentekristal','Lavakristal','Stiltekristal','Lantaarnkristal','Schaduwkristal','Spiegelkristal','Sluimerkristal','Illusiekristal','Herinneringskristal','Eeuwenoud kristal','Fossielkristal','Tijdkristal','Gebedskristal','Schemerkristal','Maankristal','Sterrenstofkristal','Meteoorkristal','Komeetkristal','Maanregenboogkristal','Poollichtkristal','Eclipskristal','Nevelvlekkristal','Melkwegkristal','Firmamentkristal','Kristal van de Azuren Draak','Kristal van de Vermiljoenen Vogel','Kristal van de Witte Tijger','Kristal van de Zwarte Schildpad','Kristal van de Gele Draak','Qilinkristal','Feniks-kristal','Kristal van de Geestschildpad','Kristal van de Gevleugelde Draak','Penglai-kristal','Arcadiakristal','Gloedkristal','Drukkristal','IJzerkristal','Puur kristal','Stralend kristal','Oerkristal','Genesiskristal','Eeuwig kristal','Kernkristal','Oorsprongkristal','Aardhartkristal'],
+    stratumSeam:(s,n)=>'Laag '+s+' · '+n, stratumN:s=>'Laag '+s,
+    nextWait:(n,t)=>'Volgende: '+n+' (het gesteente komt tot rust: nog '+t+')',
+    quakeKicker:'AARDBEVING', quakeTitle:s=>'Laag '+s+' is open', quakeSub:n=>'De grot ziet er nu anders uit. Aardader +'+n,
+    tailTitle:'Wind mee', tailSub:m=>'Welkom terug! '+m+' minuten lang verdubbelen je kristallen', tailChip:'Wind mee ×2',
+    howto2:o=>'Als je totaal groeit, verandert de ader en daarmee de kleur en vorm van het kristal. Je begint met '+o+' aders, van Kwarts tot Prisma. Elke herstart opent er één meer, tot de 12e, de Zegelsteen.',
+    howtoDeep:['Voorbij de Zegelsteen','Na de Zegelsteen volgen nog 88 aders (100 in totaal). Vanaf de 13e kom je verder zonder herstart, maar na elke nieuwe ader moet je 2 dagen wachten tot het gesteente tot rust is gekomen. Bij de 100e, het Aardhartkristal, opent een aardbeving de volgende laag en houd je alles. Kom je na een dag of langer terug, dan verdubbelt wind mee een tijdje je kristallen.'],
+  },
+  pl:{
+    stages:['Kwarc','Ametyst','Fluoryt','Topaz','Rubin','Obsydian','Pryzmat','Otchłanit','Gwiezdny rdzeń','Szkło pustki','Kamień świtu','Kamień pieczęci','Jadeit','Agat','Granat','Perydot','Kamień księżycowy','Kamień słoneczny','Malachit','Lapis lazuli','Jaspis','Turmalin','Kyanit','Celestyn','Azuryt','Cynober','Piryt','Kalcyt','Apofyllit','Prehnit','Amazonit','Rutyl','Spinel','Andaluzyt','Kryształ szronu','Kryształ rosy','Kryształ mgiełki','Kryształ mgły','Kryształ chmury','Kryształ deszczu','Kryształ wichury','Kryształ burzy','Kryształ gromu','Kryształ flauty','Kryształ promienia słońca','Kryształ pływów','Kryształ wiru','Kryształ piany','Kryształ koralowy','Kryształ piasku','Kryształ źródła','Kryształ lasu','Kryształ drzewa','Kryształ korzenia','Kryształ skały macierzystej','Kryształ lawy','Kryształ ciszy','Kryształ latarni','Kryształ cienia','Kryształ lustra','Kryształ snu','Kryształ iluzji','Kryształ pamięci','Pradawny kryształ','Skamieniały kryształ','Kryształ czasu','Kryształ modlitwy','Kryształ zmierzchu','Kryształ księżyca','Kryształ gwiezdnego pyłu','Kryształ meteoru','Kryształ komety','Kryształ księżycowej tęczy','Kryształ zorzy polarnej','Kryształ zaćmienia','Kryształ mgławicy','Kryształ galaktyki','Kryształ firmamentu','Kryształ Lazurowego Smoka','Kryształ Cynobrowego Ptaka','Kryształ Białego Tygrysa','Kryształ Czarnego Żółwia','Kryształ Żółtego Smoka','Kryształ qilina','Kryształ feniksa','Kryształ Duchowego Żółwia','Kryształ Skrzydlatego Smoka','Kryształ Penglai','Kryształ Arkadii','Kryształ żaru','Kryształ nacisku','Kryształ żelaza','Czysty kryształ','Promienny kryształ','Pierwotny kryształ','Kryształ genezy','Wieczny kryształ','Kryształ jądra','Kryształ początku','Kryształ serca Ziemi'],
+    stratumSeam:(s,n)=>'Warstwa '+s+' · '+n, stratumN:s=>'Warstwa '+s,
+    nextWait:(n,t)=>'Następna: '+n+' (skała się uspokaja: zostało '+t+')',
+    quakeKicker:'TRZĘSIENIE ZIEMI', quakeTitle:s=>'Warstwa '+s+' jest otwarta', quakeSub:n=>'Jaskinia wygląda teraz inaczej. Żyła ziemi +'+n,
+    tailTitle:'Wiatr w plecy', tailSub:m=>'Witaj z powrotem! Przez '+m+' min zdobywasz dwa razy więcej kryształów', tailChip:'Wiatr w plecy ×2',
+    howto2:o=>'Gdy rośnie łączna suma, zmienia się żyła, a z nią kolor i kształt kryształu. Na początku jest '+o+' żył, od Kwarcu do Pryzmatu. Każde odrodzenie otwiera kolejną, aż do 12., Kamienia pieczęci.',
+    howtoDeep:['Za Kamieniem pieczęci','Za Kamieniem pieczęci jest jeszcze 88 żył (razem 100). Od 13. idziesz dalej bez odrodzenia, ale po dotarciu do nowej żyły trzeba odczekać 2 dni, zanim wejdziesz do następnej – skała musi się uspokoić. Przy 100., Krysztale serca Ziemi, trzęsienie ziemi otwiera kolejną warstwę i niczego nie tracisz. Gdy wrócisz po dniu lub dłużej, wiatr w plecy przez chwilę podwaja zdobywane kryształy.'],
+  },
+  ru:{
+    stages:['Кварц','Аметист','Флюорит','Топаз','Рубин','Обсидиан','Призма','Бездонит','Звёздное ядро','Стекло пустоты','Камень зари','Камень печати','Нефрит','Агат','Гранат','Перидот','Лунный камень','Солнечный камень','Малахит','Лазурит','Яшма','Турмалин','Кианит','Целестин','Азурит','Киноварь','Пирит','Кальцит','Апофиллит','Пренит','Амазонит','Рутил','Шпинель','Андалузит','Кристалл инея','Кристалл росы','Кристалл дымки','Кристалл тумана','Кристалл облака','Кристалл дождя','Кристалл шквала','Кристалл бури','Кристалл грома','Кристалл штиля','Кристалл солнечного луча','Кристалл прилива','Кристалл водоворота','Кристалл пены','Коралловый кристалл','Кристалл песка','Кристалл родника','Кристалл леса','Кристалл дерева','Кристалл корня','Кристалл коренной породы','Кристалл лавы','Кристалл тишины','Кристалл фонаря','Кристалл тени','Кристалл зеркала','Кристалл сна','Кристалл иллюзии','Кристалл памяти','Древний кристалл','Окаменелый кристалл','Кристалл времени','Кристалл молитвы','Кристалл заката','Кристалл луны','Кристалл звёздной пыли','Кристалл метеора','Кристалл кометы','Кристалл лунной радуги','Кристалл полярного сияния','Кристалл затмения','Кристалл туманности','Кристалл галактики','Кристалл небосвода','Кристалл Лазурного Дракона','Кристалл Красной Птицы','Кристалл Белого Тигра','Кристалл Чёрной Черепахи','Кристалл Жёлтого Дракона','Кристалл цилиня','Кристалл феникса','Кристалл Духовной Черепахи','Кристалл Крылатого Дракона','Кристалл Пэнлая','Кристалл Аркадии','Кристалл жара','Кристалл давления','Кристалл железа','Чистый кристалл','Сияющий кристалл','Первозданный кристалл','Кристалл сотворения','Вечный кристалл','Кристалл ядра','Кристалл истока','Кристалл сердца Земли'],
+    stratumSeam:(s,n)=>'Пласт '+s+' · '+n, stratumN:s=>'Пласт '+s,
+    nextWait:(n,t)=>'Дальше: '+n+' (порода оседает: ещё '+t+')',
+    quakeKicker:'ЗЕМЛЕТРЯСЕНИЕ', quakeTitle:s=>'Открыт пласт '+s, quakeSub:n=>'Пещера выглядит иначе. Земная жила +'+n,
+    tailTitle:'Попутный ветер', tailSub:m=>'С возвращением! '+m+' мин кристаллы приходят вдвое быстрее', tailChip:'Попутный ветер ×2',
+    howto2:o=>'Когда растёт общий итог, меняется жила, а с ней цвет и форма кристалла. Сначала доступно '+o+' жил, от Кварца до Призмы. Каждое перерождение открывает ещё одну, до 12-й — Камня печати.',
+    howtoDeep:['За Камнем печати','За Камнем печати идут ещё 88 жил (всего 100). С 13-й можно продвигаться без перерождения, но после новой жилы нужно подождать 2 дня, пока осядет порода, прежде чем войти в следующую. На 100-й, Кристалле сердца Земли, землетрясение открывает следующий пласт, и вы ничего не теряете. Если вернуться после перерыва в день и больше, попутный ветер на время удвоит доход кристаллов.'],
+  },
+  tr:{
+    stages:['Kuvars','Ametist','Florit','Topaz','Yakut','Obsidyen','Prizma','Uçurumit','Yıldız çekirdeği','Boşluk camı','Şafak taşı','Mühür taşı','Yeşim','Akik','Grena','Peridot','Ay taşı','Güneş taşı','Malakit','Lapis lazuli','Jasp','Turmalin','Kiyanit','Selestin','Azurit','Zincifre','Pirit','Kalsit','Apofilit','Prehnit','Amazonit','Rutil','Spinel','Andaluzit','Kırağı kristali','Çiy kristali','Pus kristali','Sis kristali','Bulut kristali','Yağmur kristali','Bora kristali','Fırtına kristali','Yıldırım kristali','Durgunluk kristali','Güneş ışını kristali','Gelgit kristali','Girdap kristali','Köpük kristali','Mercan kristali','Kum kristali','Pınar kristali','Orman kristali','Ağaç kristali','Kök kristali','Anakaya kristali','Lav kristali','Sessizlik kristali','Fener kristali','Gölge kristali','Ayna kristali','Uyku kristali','Yanılsama kristali','Hafıza kristali','Kadim kristal','Fosil kristal','Zaman kristali','Dua kristali','Alacakaranlık kristali','Ay kristali','Yıldız tozu kristali','Meteor kristali','Kuyruklu yıldız kristali','Ay gökkuşağı kristali','Kutup ışığı kristali','Tutulma kristali','Bulutsu kristali','Galaksi kristali','Gök kubbe kristali','Gök Mavisi Ejderha kristali','Al Kuş kristali','Beyaz Kaplan kristali','Kara Kaplumbağa kristali','Sarı Ejderha kristali','Qilin kristali','Anka kristali','Ruh Kaplumbağası kristali','Kanatlı Ejderha kristali','Penglai kristali','Arkadya kristali','Kor kristali','Basınç kristali','Demir kristali','Saf kristal','Işıltılı kristal','İlksel kristal','Yaratılış kristali','Ebedî kristal','Çekirdek kristali','Köken kristali','Dünyanın kalbi kristali'],
+    stratumSeam:(s,n)=>s+'. katman · '+n, stratumN:s=>s+'. katman',
+    nextWait:(n,t)=>'Sıradaki: '+n+' (kaya yerine oturuyor: '+t+' kaldı)',
+    quakeKicker:'DEPREM', quakeTitle:s=>s+'. katman açıldı', quakeSub:n=>'Mağaranın görünümü değişti. Yer damarı +'+n,
+    tailTitle:'Arka rüzgâr', tailSub:m=>'Tekrar hoş geldin! '+m+' dakika boyunca kristal gelirin iki kat', tailChip:'Arka rüzgâr ×2',
+    howto2:o=>'Toplam miktar arttıkça damar değişir; kristalin rengi ve şekli de değişir. Başta Kuvarstan Prizmaya kadar '+o+' damar var. Her yeniden doğuş bir tane daha açar; 12. damar Mühür taşına kadar.',
+    howtoDeep:['Mühür taşının ötesi','Mühür taşının ardından 88 damar daha var (toplam 100). 13. damardan itibaren yeniden doğuş olmadan ilerlersin, ama yeni bir damara vardıktan sonra kaya yerine oturana kadar bir sonrakine girmek için 2 gün beklemen gerekir. 100. damar Dünyanın kalbi kristaline varınca bir deprem sonraki katmanı açar ve hiçbir şey kaybetmezsin. Bir gün ya da daha uzun aradan sonra dönersen arka rüzgâr bir süre kristal gelirini ikiye katlar.'],
+  },
+  vi:{
+    stages:['Thạch anh','Thạch anh tím','Fluorit','Hoàng ngọc','Hồng ngọc','Hắc diện thạch','Lăng kính','Vực thạch','Lõi sao','Kính hư không','Đá bình minh','Đá phong ấn','Ngọc bích','Mã não','Ngọc hồng lựu','Peridot','Đá mặt trăng','Đá mặt trời','Đá lông công','Lapis lazuli','Jasper','Tourmaline','Kyanite','Celestine','Azurite','Thần sa','Pyrite','Canxit','Apophyllite','Prehnite','Amazonite','Rutile','Spinel','Andalusite','Tinh thể sương giá','Tinh thể giọt sương','Tinh thể sương mờ','Tinh thể sương mù','Tinh thể mây','Tinh thể mưa','Tinh thể gió giật','Tinh thể bão','Tinh thể sấm','Tinh thể lặng gió','Tinh thể nắng','Tinh thể thủy triều','Tinh thể xoáy nước','Tinh thể bọt sóng','Tinh thể san hô','Tinh thể cát','Tinh thể suối nguồn','Tinh thể rừng','Tinh thể cây','Tinh thể rễ','Tinh thể đá gốc','Tinh thể dung nham','Tinh thể tĩnh lặng','Tinh thể đèn lồng','Tinh thể bóng tối','Tinh thể gương','Tinh thể giấc ngủ','Tinh thể ảo ảnh','Tinh thể ký ức','Tinh thể cổ xưa','Tinh thể hóa thạch','Tinh thể thời gian','Tinh thể lời nguyện','Tinh thể hoàng hôn','Tinh thể trăng','Tinh thể bụi sao','Tinh thể sao băng','Tinh thể sao chổi','Tinh thể cầu vồng trăng','Tinh thể cực quang','Tinh thể nhật thực','Tinh thể tinh vân','Tinh thể ngân hà','Tinh thể thiên cầu','Tinh thể Thanh Long','Tinh thể Chu Tước','Tinh thể Bạch Hổ','Tinh thể Huyền Vũ','Tinh thể Hoàng Long','Tinh thể Kỳ Lân','Tinh thể Phượng Hoàng','Tinh thể Linh Quy','Tinh thể Ứng Long','Tinh thể Bồng Lai','Tinh thể Đào Nguyên','Tinh thể nóng rực','Tinh thể áp suất','Tinh thể sắt','Tinh thể tinh khiết','Tinh thể rạng rỡ','Tinh thể nguyên sơ','Tinh thể sáng thế','Tinh thể vĩnh cửu','Tinh thể lõi','Tinh thể khởi nguyên','Tinh thể tâm địa cầu'],
+    stratumSeam:(s,n)=>'Tầng '+s+' · '+n, stratumN:s=>'Tầng '+s,
+    nextWait:(n,t)=>'Tiếp theo: '+n+' (chờ đá ổn định: còn '+t+')',
+    quakeKicker:'ĐỘNG ĐẤT', quakeTitle:s=>'Tầng '+s+' đã mở', quakeSub:n=>'Hang đã đổi cảnh sắc. Địa mạch +'+n,
+    tailTitle:'Gió thuận', tailSub:m=>'Chào mừng trở lại! Trong '+m+' phút, thu nhập tinh thể được nhân đôi', tailChip:'Gió thuận ×2',
+    howto2:o=>'Khi tổng số tích lũy tăng, mạch khoáng sẽ đổi, màu và hình dạng tinh thể cũng đổi theo. Ban đầu có '+o+' mạch, từ Thạch anh đến Lăng kính. Mỗi lần tái sinh mở thêm một mạch, đến mạch thứ 12 là Đá phong ấn.',
+    howtoDeep:['Bên kia Đá phong ấn','Sau Đá phong ấn còn 88 mạch nữa (tổng cộng 100). Từ mạch thứ 13, bạn có thể tiến sâu mà không cần tái sinh, nhưng sau khi đến một mạch mới phải chờ 2 ngày để đá ổn định rồi mới vào được mạch tiếp theo. Đến mạch thứ 100, Tinh thể tâm địa cầu, một trận động đất mở ra tầng tiếp theo và bạn không mất gì cả. Quay lại sau một ngày trở lên, gió thuận sẽ nhân đôi thu nhập tinh thể trong một lúc.'],
+  },
+  th:{
+    stages:['ควอตซ์','อเมทิสต์','ฟลูออไรต์','บุษราคัม','ทับทิม','ออบซิเดียน','ปริซึม','ผลึกห้วงลึก','แกนดารา','แก้วสุญญตา','ศิลารุ่งอรุณ','ศิลาผนึก','หยก','โมรา','โกเมน','เพอริดอต','มูนสโตน','ซันสโตน','มาลาไคต์','ลาพิสลาซูลี','แจสเปอร์','ทัวร์มาลีน','ไคยาไนต์','เซเลสไทน์','อะซูไรต์','ชาด','ไพไรต์','แคลไซต์','อะโพฟิลไลต์','พรีไนต์','อะเมซอไนต์','รูไทล์','สปิเนล','แอนดาลูไซต์','ผลึกน้ำค้างแข็ง','ผลึกน้ำค้าง','ผลึกหมอกจาง','ผลึกหมอก','ผลึกเมฆ','ผลึกฝน','ผลึกลมกรรโชก','ผลึกพายุ','ผลึกฟ้าร้อง','ผลึกลมสงบ','ผลึกแสงแดด','ผลึกน้ำขึ้นน้ำลง','ผลึกน้ำวน','ผลึกฟองคลื่น','ผลึกปะการัง','ผลึกทราย','ผลึกน้ำพุ','ผลึกป่า','ผลึกต้นไม้','ผลึกรากไม้','ผลึกหินฐาน','ผลึกลาวา','ผลึกความเงียบ','ผลึกตะเกียง','ผลึกเงา','ผลึกกระจก','ผลึกนิทรา','ผลึกมายา','ผลึกความทรงจำ','ผลึกโบราณ','ผลึกฟอสซิล','ผลึกกาลเวลา','ผลึกคำอธิษฐาน','ผลึกยามเย็น','ผลึกจันทรา','ผลึกละอองดาว','ผลึกดาวตก','ผลึกดาวหาง','ผลึกรุ้งจันทร์','ผลึกแสงเหนือ','ผลึกสุริยุปราคา','ผลึกเนบิวลา','ผลึกทางช้างเผือก','ผลึกทรงกลมฟ้า','ผลึกมังกรเขียว','ผลึกวิหคชาด','ผลึกพยัคฆ์ขาว','ผลึกเต่าดำ','ผลึกมังกรเหลือง','ผลึกกิเลน','ผลึกฟีนิกซ์','ผลึกเต่าวิญญาณ','ผลึกมังกรปีก','ผลึกเผิงไหล','ผลึกแดนสวรรค์','ผลึกร้อนแรง','ผลึกแรงกดดัน','ผลึกเหล็ก','ผลึกบริสุทธิ์','ผลึกเจิดจ้า','ผลึกดึกดำบรรพ์','ผลึกปฐมกาล','ผลึกนิรันดร์','ผลึกแกนกลาง','ผลึกต้นกำเนิด','ผลึกหัวใจโลก'],
+    stratumSeam:(s,n)=>'ชั้นหินที่ '+s+' · '+n, stratumN:s=>'ชั้นหินที่ '+s,
+    nextWait:(n,t)=>'ถัดไป: '+n+' (รอให้หินนิ่ง อีก '+t+')',
+    quakeKicker:'แผ่นดินไหว', quakeTitle:s=>'ชั้นหินที่ '+s+' เปิดแล้ว', quakeSub:n=>'ทิวทัศน์ในถ้ำเปลี่ยนไป สายแร่ใต้พิภพ +'+n,
+    tailTitle:'ลมส่ง', tailSub:m=>'ยินดีต้อนรับกลับมา! ช่วง '+m+' นาทีนี้ รายได้ผลึกเพิ่มเป็น 2 เท่า', tailChip:'ลมส่ง ×2',
+    howto2:o=>'เมื่อยอดสะสมเพิ่มขึ้น สายแร่จะเปลี่ยน สีและรูปทรงของผลึกก็เปลี่ยนตาม ตอนแรกมี '+o+' สายแร่ ตั้งแต่ควอตซ์ถึงปริซึม ทุกครั้งที่เกิดใหม่จะเปิดสายแร่ที่ลึกขึ้นอีกหนึ่ง จนถึงสายแร่ที่ 12 ศิลาผนึก',
+    howtoDeep:['เลยศิลาผนึกไป','หลังศิลาผนึกยังมีสายแร่อีก 88 สาย (รวม 100) ตั้งแต่สายที่ 13 เดินหน้าได้โดยไม่ต้องเกิดใหม่ แต่เมื่อถึงสายแร่ใหม่ ต้องรอ 2 วันให้หินนิ่งก่อนจึงเข้าสายถัดไปได้ เมื่อถึงสายที่ 100 ผลึกหัวใจโลก แผ่นดินไหวจะเปิดชั้นหินถัดไป โดยไม่เสียอะไรเลย ถ้ากลับมาหลังจากห่างไปหนึ่งวันขึ้นไป ลมส่งจะเพิ่มรายได้ผลึกเป็น 2 เท่าชั่วขณะ'],
+  },
+  id:{
+    stages:['Kuarsa','Kecubung','Fluorit','Topas','Rubi','Obsidian','Prisma','Abisit','Inti bintang','Kaca hampa','Batu fajar','Batu segel','Giok','Akik','Garnet','Peridot','Batu bulan','Batu matahari','Malakit','Lapis lazuli','Jasper','Turmalin','Kianit','Selestin','Azurit','Sinabar','Pirit','Kalsit','Apofilit','Prehnit','Amazonit','Rutil','Spinel','Andalusit','Kristal embun beku','Kristal embun','Kristal kabut tipis','Kristal kabut','Kristal awan','Kristal hujan','Kristal angin kencang','Kristal badai','Kristal guntur','Kristal tenang','Kristal sinar matahari','Kristal pasang surut','Kristal pusaran','Kristal buih','Kristal koral','Kristal pasir','Kristal mata air','Kristal hutan','Kristal pohon','Kristal akar','Kristal batuan dasar','Kristal lava','Kristal sunyi','Kristal lentera','Kristal bayangan','Kristal cermin','Kristal lelap','Kristal ilusi','Kristal kenangan','Kristal purba','Kristal fosil','Kristal waktu','Kristal doa','Kristal senja','Kristal bulan','Kristal debu bintang','Kristal meteor','Kristal komet','Kristal pelangi bulan','Kristal aurora','Kristal gerhana','Kristal nebula','Kristal galaksi','Kristal cakrawala','Kristal Naga Biru','Kristal Burung Merah','Kristal Harimau Putih','Kristal Kura-kura Hitam','Kristal Naga Kuning','Kristal Qilin','Kristal Feniks','Kristal Kura-kura Roh','Kristal Naga Bersayap','Kristal Penglai','Kristal Arkadia','Kristal membara','Kristal tekanan','Kristal besi','Kristal murni','Kristal benderang','Kristal primordial','Kristal genesis','Kristal abadi','Kristal inti','Kristal asal','Kristal jantung bumi'],
+    stratumSeam:(s,n)=>'Lapisan '+s+' · '+n, stratumN:s=>'Lapisan '+s,
+    nextWait:(n,t)=>'Berikutnya: '+n+' (batuan sedang mengendap: '+t+' lagi)',
+    quakeKicker:'GEMPA', quakeTitle:s=>'Lapisan '+s+' terbuka', quakeSub:n=>'Pemandangan gua berubah. Urat bumi +'+n,
+    tailTitle:'Angin buritan', tailSub:m=>'Selamat datang kembali! Selama '+m+' menit, pendapatan kristal jadi dua kali', tailChip:'Angin buritan ×2',
+    howto2:o=>'Saat total sepanjang masa bertambah, urat berganti, begitu juga warna dan bentuk kristalnya. Awalnya ada '+o+' urat, dari Kuarsa sampai Prisma. Setiap lahir ulang membuka satu lagi, sampai urat ke-12, Batu segel.',
+    howtoDeep:['Melewati Batu segel','Setelah Batu segel masih ada 88 urat lagi (total 100). Mulai urat ke-13 kamu bisa maju tanpa lahir ulang, tetapi setelah tiba di urat baru kamu harus menunggu 2 hari sampai batuan mengendap sebelum masuk ke urat berikutnya. Di urat ke-100, Kristal jantung bumi, gempa membuka lapisan berikutnya dan kamu tidak kehilangan apa pun. Kembali setelah sehari atau lebih, angin buritan menggandakan pendapatan kristal untuk sementara.'],
+  },
+  };
+  for(const k in T16) Object.assign(T[k], T16[k]);
+
+  /* 1.6 part 2 — crystal garden, ley, titles, buy-all */
+  const T16b = {
+  ja:{
+    titles:['封印を解く者','宝石の目利き','鉱石の学者','天気を読む者','大地を渡る者','静けさの番人','星を掘る者','伝説の探し手','地心に触れた者','地層を越える者','深き旅人','地の果ての旅人','洞窟の常連','ひと月の採掘者','百日の採掘者','一年の採掘者','二年の採掘者','はじめての再結晶','結晶を育て直す者','核を集める者','再結晶の達人','隊長','頼れる隊長','名隊長','伝説の隊長','庭師見習い','庭師','結晶の庭師','庭の名人','雪を集める者','桜を集める者','海を集める者','紅葉を集める者','四季を巡る者','光を拾う者','光を追う者','光の収集家','よく働く人','頼まれ上手','一年の働き者','よく掘る手','掘り続ける手'],
+    gardenTitle:'結晶の庭', gardenLead:'実際の日にちで1日に1ずつ育ち、10で結晶になります。1日1回「磨く」と、その日はもう1育ちます。育った結晶は棚に飾られ、地脈がもらえます。',
+    gardenLocked:n=>'「'+n+'」に着くと開きます', gardenPlot:i=>'区画 '+i, gardenGrow:(g,m)=>'育ち '+g+' / '+m,
+    polishBtn:'磨く', polishedToday:'今日はもう磨きました', polishVideo:'動画を見て もう1回磨く', gardenGrown:n=>'育てた結晶 '+n+'個',
+    gardenDoneTitle:'結晶が育ちました', gardenDoneSub:n=>'地脈 +'+n, gardenOpenTitle:'結晶の庭が開いた', gardenOpenSub:'「ボーナス」タブで、毎日磨けます',
+    leyTitle:'地脈', leyLead:'地層の終わりと結晶の庭で集まる、ずっと残る力です。再結晶しても減りません。', leyHave:'持っている地脈', leyLocked:n=>'「'+n+'」に着くと使えるようになります',
+    ley:{flow:['地脈の流れ','結晶の収入 +10%'], core:['核の共鳴','再結晶でもらえる核 +5%'], map:['採掘隊の地図','採掘隊が帰るまでの時間 −5%'],
+         prep:['掘り直しの備え','再結晶のあと、設備を10個ずつ持って始める（段階ごとに1種類）'], plot:['庭の区画','結晶の庭で一度に育てられる数 +1']},
+    leyCost:n=>'地脈 '+n, leyMax:'最大',
+    titlesTitle:'称号', titlesLead:'手に入れた称号を1つ選ぶと、画面の上に表示されます。', titleNone:'表示しない', titleGot:'称号', titleUse:'表示する', titleUsing:'表示中',
+    cond:{seam:(n,s)=>n+'番目の鉱脈「'+s+'」に着く', stratum:n=>'第'+n+'地層に着く', days:n=>n+'日 遊ぶ（合計）', rebirth:n=>'再結晶を'+n+'回', exp:n=>'採掘隊が'+n+'回帰ってくる',
+          garden:n=>'結晶の庭で'+n+'個育てる', season:s=>s+'で記念の飾りをもらう', seasonAll:'4つの季節すべてで記念の飾りをもらう', orbs:n=>'光る球を'+n+'個拾う', quests:n=>'今日の依頼を'+n+'日 全部終える', taps:n=>'結晶を'+n+'回タップする'},
+    buyAll:'全部まとめて買う', rebirthKeeps:'研究・地脈・鉱脈の進み・結晶の庭・称号・季節のごほうびは、そのまま残ります。',
+    howto16:['結晶の庭・地脈・称号','16番目の鉱脈に着くと「結晶の庭」が開きます。実際の日にちで育ち、毎日磨くと早く育ちます。育った結晶と地層の終わりで「地脈」が集まり、再結晶の画面で、ずっと残る強化に使えます。遊んだ日数や採掘隊の回数などで「称号」が手に入り、好きな1つを画面の上に表示できます。'],
+  },
+  en:{
+    titles:['Seal Breaker','Gem Connoisseur','Mineral Scholar','Weather Reader','Land Wanderer','Keeper of Silence','Star Digger','Legend Seeker','Reached the Earthheart','Stratum Crosser','Deep Traveller','Traveller to the Far Depths','Cave Regular','Miner of a Month','Hundred-Day Miner','Miner of a Year','Miner of Two Years','First Rebirth','Regrower','Core Gatherer','Rebirth Master','Captain','Trusted Captain','Great Captain','Legendary Captain','Apprentice Gardener','Gardener','Crystal Gardener','Master Gardener','Snow Gatherer','Sakura Gatherer','Sea Gatherer','Maple Gatherer','Walker of Four Seasons','Light Picker','Light Chaser','Light Collector','Hard Worker','Ever Helpful','Worker of a Year','Busy Hands','Tireless Hands'],
+    gardenTitle:'Crystal garden', gardenLead:'It grows 1 a day by the calendar; at 10 it becomes a crystal. Polish once a day and it grows 1 more that day. Grown crystals go on the shelf and give ley.',
+    gardenLocked:n=>'Opens when you reach '+n, gardenPlot:i=>'Plot '+i, gardenGrow:(g,m)=>'Growth '+g+' / '+m,
+    polishBtn:'Polish', polishedToday:'Polished today', polishVideo:'Watch a video to polish again', gardenGrown:n=>'Crystals grown: '+n,
+    gardenDoneTitle:'A crystal has grown', gardenDoneSub:n=>'Ley +'+n, gardenOpenTitle:'The crystal garden is open', gardenOpenSub:'Polish it every day in the Bonus tab',
+    leyTitle:'Ley', leyLead:'A lasting power gathered at the end of each stratum and in the crystal garden. Rebirth never takes it away.', leyHave:'Ley held', leyLocked:n=>'Available once you reach '+n,
+    ley:{flow:['Ley flow','Crystal income +10%'], core:['Core resonance','Cores from rebirth +5%'], map:['Expedition map','Expeditions come back 5% sooner'],
+         prep:['Ready to dig again','After a rebirth, start with 10 of a building (one more kind per level)'], plot:['Garden plot','Grow one more crystal at a time']},
+    leyCost:n=>'Ley '+n, leyMax:'Max',
+    titlesTitle:'Titles', titlesLead:'Pick one of your titles to show it at the top of the screen.', titleNone:'Don’t show', titleGot:'TITLE', titleUse:'Show', titleUsing:'Shown',
+    cond:{seam:(n,s)=>'Reach seam '+n+', '+s, stratum:n=>'Reach stratum '+n, days:n=>'Play on '+n+' days (in total)', rebirth:n=>'Rebirth '+n+' times', exp:n=>n+' expedition returns',
+          garden:n=>'Grow '+n+' crystals in the garden', season:s=>'Earn the keepsake of the '+s, seasonAll:'Earn the keepsakes of all four seasons', orbs:n=>'Catch '+n+' orbs', quests:n=>'Finish today’s requests on '+n+' days', taps:n=>'Tap the crystal '+n+' times'},
+    buyAll:'Buy all you can', rebirthKeeps:'Research, ley, seam progress, the crystal garden, titles and seasonal rewards are all kept.',
+    howto16:['Crystal garden, ley and titles','At the 16th seam the crystal garden opens. It grows by the calendar, faster if you polish it every day. Grown crystals and the end of each stratum give ley, which you spend on lasting upgrades in the Rebirth tab. Days played, expeditions and more earn titles, and you can show one at the top of the screen.'],
+  },
+  zh:{
+    titles:['解封者','宝石鉴赏家','矿石学者','观天者','大地行者','寂静守望者','掘星者','传说探寻者','触及地心者','穿越地层者','深处旅人','地底尽头的旅人','洞窟常客','一个月的矿工','百日矿工','一年的矿工','两年的矿工','初次重结晶','重育结晶者','聚核者','重结晶达人','队长','可靠的队长','名队长','传说中的队长','见习园丁','园丁','结晶园丁','庭园名人','集雪者','集樱者','集海者','集红叶者','巡游四季者','拾光者','追光者','光之收藏家','勤劳的人','有求必应','一年的勤劳者','勤挖之手','不停挖掘之手'],
+    gardenTitle:'结晶花园', gardenLead:'按实际日期每天成长1，到10就会长成结晶。每天“擦亮”一次，当天会再成长1。长成的结晶会摆上架子，并获得地脉。',
+    gardenLocked:n=>'到达「'+n+'」后开启', gardenPlot:i=>'区块 '+i, gardenGrow:(g,m)=>'成长 '+g+' / '+m,
+    polishBtn:'擦亮', polishedToday:'今天已经擦亮了', polishVideo:'看视频再擦亮一次', gardenGrown:n=>'已培育结晶 '+n+'个',
+    gardenDoneTitle:'结晶长成了', gardenDoneSub:n=>'地脉 +'+n, gardenOpenTitle:'结晶花园开启了', gardenOpenSub:'在「奖励」标签中每天都能擦亮',
+    leyTitle:'地脉', leyLead:'在每个地层的尽头和结晶花园中积累的永久力量。重结晶也不会减少。', leyHave:'持有地脉', leyLocked:n=>'到达「'+n+'」后可以使用',
+    ley:{flow:['地脉之流','结晶收入 +10%'], core:['核心共鸣','重结晶获得的核 +5%'], map:['采掘队地图','采掘队返回时间 −5%'],
+         prep:['重掘准备','重结晶后，各带10个设备开始（每级多一种）'], plot:['花园区块','结晶花园一次可培育的数量 +1']},
+    leyCost:n=>'地脉 '+n, leyMax:'最大',
+    titlesTitle:'称号', titlesLead:'选择一个已获得的称号，就会显示在画面上方。', titleNone:'不显示', titleGot:'称号', titleUse:'显示', titleUsing:'显示中',
+    cond:{seam:(n,s)=>'到达第'+n+'条矿脉「'+s+'」', stratum:n=>'到达第'+n+'地层', days:n=>'累计游玩'+n+'天', rebirth:n=>'重结晶'+n+'次', exp:n=>'采掘队归来'+n+'次',
+          garden:n=>'在结晶花园培育'+n+'个', season:s=>'在'+s+'中获得纪念装饰', seasonAll:'在四个季节都获得纪念装饰', orbs:n=>'拾取光球'+n+'个', quests:n=>'完成全部今日委托'+n+'天', taps:n=>'点击结晶'+n+'次'},
+    buyAll:'全部一起购买', rebirthKeeps:'研究、地脉、矿脉进度、结晶花园、称号和季节奖励都会保留。',
+    howto16:['结晶花园・地脉・称号','到达第16条矿脉时会开启“结晶花园”。按实际日期成长，每天擦亮会长得更快。长成的结晶和地层尽头会带来“地脉”，可在重结晶画面中用于永久强化。游玩天数、采掘队次数等会带来“称号”，可以选一个显示在画面上方。'],
+  },
+  zht:{
+    titles:['解封者','寶石鑑賞家','礦石學者','觀天者','大地行者','寂靜守望者','掘星者','傳說探尋者','觸及地心者','穿越地層者','深處旅人','地底盡頭的旅人','洞窟常客','一個月的礦工','百日礦工','一年的礦工','兩年的礦工','初次重結晶','重育結晶者','聚核者','重結晶達人','隊長','可靠的隊長','名隊長','傳說中的隊長','見習園丁','園丁','結晶園丁','庭園名人','集雪者','集櫻者','集海者','集紅葉者','巡遊四季者','拾光者','追光者','光之收藏家','勤勞的人','有求必應','一年的勤勞者','勤挖之手','不停挖掘之手'],
+    gardenTitle:'結晶花園', gardenLead:'依實際日期每天成長1，到10就會長成結晶。每天「擦亮」一次，當天會再成長1。長成的結晶會擺上架子，並獲得地脈。',
+    gardenLocked:n=>'到達「'+n+'」後開啟', gardenPlot:i=>'區塊 '+i, gardenGrow:(g,m)=>'成長 '+g+' / '+m,
+    polishBtn:'擦亮', polishedToday:'今天已經擦亮了', polishVideo:'看影片再擦亮一次', gardenGrown:n=>'已培育結晶 '+n+'個',
+    gardenDoneTitle:'結晶長成了', gardenDoneSub:n=>'地脈 +'+n, gardenOpenTitle:'結晶花園開啟了', gardenOpenSub:'在「獎勵」分頁每天都能擦亮',
+    leyTitle:'地脈', leyLead:'在每個地層的盡頭和結晶花園中累積的永久力量。重結晶也不會減少。', leyHave:'持有地脈', leyLocked:n=>'到達「'+n+'」後可以使用',
+    ley:{flow:['地脈之流','結晶收入 +10%'], core:['核心共鳴','重結晶獲得的核 +5%'], map:['採掘隊地圖','採掘隊返回時間 −5%'],
+         prep:['重掘準備','重結晶後，各帶10個設備開始（每級多一種）'], plot:['花園區塊','結晶花園一次可培育的數量 +1']},
+    leyCost:n=>'地脈 '+n, leyMax:'最大',
+    titlesTitle:'稱號', titlesLead:'選擇一個已獲得的稱號，就會顯示在畫面上方。', titleNone:'不顯示', titleGot:'稱號', titleUse:'顯示', titleUsing:'顯示中',
+    cond:{seam:(n,s)=>'到達第'+n+'條礦脈「'+s+'」', stratum:n=>'到達第'+n+'地層', days:n=>'累計遊玩'+n+'天', rebirth:n=>'重結晶'+n+'次', exp:n=>'採掘隊歸來'+n+'次',
+          garden:n=>'在結晶花園培育'+n+'個', season:s=>'在'+s+'中獲得紀念裝飾', seasonAll:'在四個季節都獲得紀念裝飾', orbs:n=>'撿起光球'+n+'個', quests:n=>'完成全部今日委託'+n+'天', taps:n=>'點擊結晶'+n+'次'},
+    buyAll:'全部一起購買', rebirthKeeps:'研究、地脈、礦脈進度、結晶花園、稱號和季節獎勵都會保留。',
+    howto16:['結晶花園・地脈・稱號','到達第16條礦脈時會開啟「結晶花園」。依實際日期成長，每天擦亮會長得更快。長成的結晶和地層盡頭會帶來「地脈」，可在重結晶畫面中用於永久強化。遊玩天數、採掘隊次數等會帶來「稱號」，可以選一個顯示在畫面上方。'],
+  },
+  ko:{
+    titles:['봉인을 푸는 자','보석 감정가','광석 학자','날씨를 읽는 자','대지를 건너는 자','고요의 파수꾼','별을 캐는 자','전설을 찾는 자','지심에 닿은 자','지층을 넘는 자','깊은 곳의 여행자','땅끝의 여행자','동굴 단골','한 달의 채굴자','백일의 채굴자','일 년의 채굴자','이 년의 채굴자','첫 재결정','결정을 다시 키우는 자','핵을 모으는 자','재결정의 달인','대장','믿음직한 대장','명대장','전설의 대장','견습 정원사','정원사','결정 정원사','정원의 명인','눈을 모으는 자','벚꽃을 모으는 자','바다를 모으는 자','단풍을 모으는 자','사계절을 도는 자','빛을 줍는 자','빛을 쫓는 자','빛의 수집가','부지런한 사람','부탁 해결사','일 년의 일꾼','부지런한 손','멈추지 않는 손'],
+    gardenTitle:'결정 정원', gardenLead:'실제 날짜로 하루에 1씩 자라고, 10이 되면 결정이 됩니다. 하루 한 번 「닦기」를 하면 그날은 1 더 자랍니다. 자란 결정은 선반에 놓이고 지맥을 받습니다.',
+    gardenLocked:n=>'「'+n+'」에 도착하면 열립니다', gardenPlot:i=>'구획 '+i, gardenGrow:(g,m)=>'성장 '+g+' / '+m,
+    polishBtn:'닦기', polishedToday:'오늘은 이미 닦았습니다', polishVideo:'동영상을 보고 한 번 더 닦기', gardenGrown:n=>'키운 결정 '+n+'개',
+    gardenDoneTitle:'결정이 자랐습니다', gardenDoneSub:n=>'지맥 +'+n, gardenOpenTitle:'결정 정원이 열렸습니다', gardenOpenSub:'「보너스」 탭에서 매일 닦을 수 있습니다',
+    leyTitle:'지맥', leyLead:'지층의 끝과 결정 정원에서 모이는, 계속 남는 힘입니다. 재결정해도 줄지 않습니다.', leyHave:'가진 지맥', leyLocked:n=>'「'+n+'」에 도착하면 쓸 수 있습니다',
+    ley:{flow:['지맥의 흐름','결정 수입 +10%'], core:['핵의 공명','재결정으로 받는 핵 +5%'], map:['채굴대 지도','채굴대가 돌아오는 시간 −5%'],
+         prep:['다시 파기 준비','재결정 후 설비를 10개씩 가지고 시작(단계마다 1종류)'], plot:['정원 구획','결정 정원에서 한 번에 키울 수 있는 수 +1']},
+    leyCost:n=>'지맥 '+n, leyMax:'최대',
+    titlesTitle:'칭호', titlesLead:'얻은 칭호를 하나 고르면 화면 위에 표시됩니다.', titleNone:'표시하지 않음', titleGot:'칭호', titleUse:'표시', titleUsing:'표시 중',
+    cond:{seam:(n,s)=>n+'번째 광맥 「'+s+'」에 도착', stratum:n=>'제'+n+'지층에 도착', days:n=>'합계 '+n+'일 플레이', rebirth:n=>'재결정 '+n+'회', exp:n=>'채굴대 귀환 '+n+'회',
+          garden:n=>'결정 정원에서 '+n+'개 키우기', season:s=>s+'에서 기념 장식 받기', seasonAll:'네 계절 모두에서 기념 장식 받기', orbs:n=>'빛의 구슬 '+n+'개 줍기', quests:n=>'오늘의 의뢰를 '+n+'일 모두 끝내기', taps:n=>'결정을 '+n+'번 탭하기'},
+    buyAll:'모두 한꺼번에 사기', rebirthKeeps:'연구, 지맥, 광맥 진행, 결정 정원, 칭호, 계절 보상은 그대로 남습니다.',
+    howto16:['결정 정원・지맥・칭호','16번째 광맥에 도착하면 「결정 정원」이 열립니다. 실제 날짜로 자라며, 매일 닦으면 더 빨리 자랍니다. 자란 결정과 지층의 끝에서 「지맥」이 모이고, 재결정 화면에서 계속 남는 강화에 쓸 수 있습니다. 플레이한 날 수나 채굴대 횟수 등으로 「칭호」를 얻고, 하나를 골라 화면 위에 표시할 수 있습니다.'],
+  },
+  es:{
+    titles:['Rompesellos','Experto en gemas','Erudito de minerales','Lector del tiempo','Caminante de la tierra','Guardián del silencio','Excavador de estrellas','Buscador de leyendas','Corazón de la Tierra alcanzado','Cruzador de estratos','Viajero profundo','Viajero de las profundidades','Asiduo de la cueva','Minero de un mes','Minero de cien días','Minero de un año','Minero de dos años','Primer renacer','Recultivador de cristales','Recolector de núcleos','Maestro del renacer','Capitán','Capitán de confianza','Gran capitán','Capitán legendario','Aprendiz de jardinero','Jardinero','Jardinero de cristales','Maestro jardinero','Recolector de nieve','Recolector de sakura','Recolector del mar','Recolector de arce','Viajero de las cuatro estaciones','Recogeluces','Cazaluces','Coleccionista de luz','Gran trabajador','Siempre servicial','Trabajador de un año','Manos laboriosas','Manos incansables'],
+    gardenTitle:'Jardín de cristales', gardenLead:'Crece 1 al día según el calendario; al llegar a 10 se convierte en un cristal. Púlelo una vez al día y ese día crece 1 más. Los cristales crecidos van a la repisa y dan líneas telúricas.',
+    gardenLocked:n=>'Se abre al llegar a '+n, gardenPlot:i=>'Parcela '+i, gardenGrow:(g,m)=>'Crecimiento '+g+' / '+m,
+    polishBtn:'Pulir', polishedToday:'Ya lo has pulido hoy', polishVideo:'Ver un vídeo para pulir otra vez', gardenGrown:n=>'Cristales cultivados: '+n,
+    gardenDoneTitle:'Ha crecido un cristal', gardenDoneSub:n=>'Línea telúrica +'+n, gardenOpenTitle:'Se ha abierto el jardín de cristales', gardenOpenSub:'Púlelo cada día en la pestaña Bonus',
+    leyTitle:'Líneas telúricas', leyLead:'Un poder duradero que se reúne al final de cada estrato y en el jardín de cristales. Renacer nunca lo quita.', leyHave:'Líneas telúricas', leyLocked:n=>'Disponible al llegar a '+n,
+    ley:{flow:['Flujo telúrico','Ingresos de cristales +10%'], core:['Resonancia del núcleo','Núcleos al renacer +5%'], map:['Mapa de expedición','Las expediciones vuelven un 5% antes'],
+         prep:['Listo para volver a cavar','Tras renacer, empiezas con 10 de un edificio (uno más por nivel)'], plot:['Parcela del jardín','Cultiva un cristal más a la vez']},
+    leyCost:n=>'Líneas '+n, leyMax:'Máx.',
+    titlesTitle:'Títulos', titlesLead:'Elige uno de tus títulos para mostrarlo en la parte superior de la pantalla.', titleNone:'No mostrar', titleGot:'TÍTULO', titleUse:'Mostrar', titleUsing:'Visible',
+    cond:{seam:(n,s)=>'Llega a la veta '+n+', '+s, stratum:n=>'Llega al estrato '+n, days:n=>'Juega '+n+' días (en total)', rebirth:n=>'Renace '+n+' veces', exp:n=>n+' regresos de expedición',
+          garden:n=>'Cultiva '+n+' cristales en el jardín', season:s=>'Consigue el recuerdo del '+s.toLowerCase(), seasonAll:'Consigue los recuerdos de las cuatro estaciones', orbs:n=>'Atrapa '+n+' orbes', quests:n=>'Completa los encargos de hoy '+n+' días', taps:n=>'Toca el cristal '+n+' veces'},
+    buyAll:'Comprar todo lo posible', rebirthKeeps:'Se conservan la investigación, las líneas telúricas, el avance por las vetas, el jardín, los títulos y las recompensas de temporada.',
+    howto16:['Jardín, líneas telúricas y títulos','En la veta 16 se abre el jardín de cristales. Crece según el calendario, y más rápido si lo pules cada día. Los cristales crecidos y el final de cada estrato dan líneas telúricas, que gastas en mejoras duraderas en la pestaña Renacer. Los días jugados, las expediciones y más dan títulos, y puedes mostrar uno arriba de la pantalla.'],
+  },
+  fr:{
+    titles:['Briseur de sceaux','Connaisseur de gemmes','Savant des minéraux','Lecteur du temps','Arpenteur des terres','Gardien du silence','Creuseur d’étoiles','Chercheur de légendes','Cœur de la Terre atteint','Passeur de strates','Voyageur des profondeurs','Voyageur des confins','Habitué de la grotte','Mineur d’un mois','Mineur de cent jours','Mineur d’un an','Mineur de deux ans','Première renaissance','Recultivateur de cristaux','Collecteur de noyaux','Maître de la renaissance','Capitaine','Capitaine de confiance','Grand capitaine','Capitaine légendaire','Apprenti jardinier','Jardinier','Jardinier des cristaux','Maître jardinier','Collecteur de neige','Collecteur de sakura','Collecteur de mer','Collecteur d’érable','Voyageur des quatre saisons','Ramasseur de lumière','Chasseur de lumière','Collectionneur de lumière','Grand travailleur','Toujours serviable','Travailleur d’un an','Mains affairées','Mains infatigables'],
+    gardenTitle:'Jardin de cristaux', gardenLead:'Il pousse de 1 par jour selon le calendrier ; à 10, il devient un cristal. Polissez-le une fois par jour et il pousse de 1 de plus ce jour-là. Les cristaux poussés vont sur l’étagère et donnent des lignes telluriques.',
+    gardenLocked:n=>'S’ouvre en atteignant '+n, gardenPlot:i=>'Parcelle '+i, gardenGrow:(g,m)=>'Pousse '+g+' / '+m,
+    polishBtn:'Polir', polishedToday:'Déjà poli aujourd’hui', polishVideo:'Regarder une vidéo pour polir encore', gardenGrown:n=>'Cristaux cultivés : '+n,
+    gardenDoneTitle:'Un cristal a poussé', gardenDoneSub:n=>'Ligne tellurique +'+n, gardenOpenTitle:'Le jardin de cristaux est ouvert', gardenOpenSub:'Polissez-le chaque jour dans l’onglet Bonus',
+    leyTitle:'Lignes telluriques', leyLead:'Une force durable, gagnée au bout de chaque strate et dans le jardin de cristaux. La renaissance ne l’enlève jamais.', leyHave:'Lignes telluriques', leyLocked:n=>'Disponible en atteignant '+n,
+    ley:{flow:['Flux tellurique','Gains de cristaux +10 %'], core:['Résonance des noyaux','Noyaux de renaissance +5 %'], map:['Carte d’expédition','Les expéditions rentrent 5 % plus tôt'],
+         prep:['Prêt à recreuser','Après une renaissance, commencez avec 10 d’un bâtiment (un de plus par niveau)'], plot:['Parcelle du jardin','Faites pousser un cristal de plus à la fois']},
+    leyCost:n=>'Lignes '+n, leyMax:'Max',
+    titlesTitle:'Titres', titlesLead:'Choisissez un de vos titres pour l’afficher en haut de l’écran.', titleNone:'Ne pas afficher', titleGot:'TITRE', titleUse:'Afficher', titleUsing:'Affiché',
+    cond:{seam:(n,s)=>'Atteindre le filon '+n+', '+s, stratum:n=>'Atteindre la strate '+n, days:n=>'Jouer '+n+' jours (au total)', rebirth:n=>'Renaître '+n+' fois', exp:n=>n+' retours d’expédition',
+          garden:n=>'Faire pousser '+n+' cristaux au jardin', season:s=>'Obtenir le souvenir de l’'+s.toLowerCase(), seasonAll:'Obtenir les souvenirs des quatre saisons', orbs:n=>'Attraper '+n+' orbes', quests:n=>'Finir les demandes du jour '+n+' jours', taps:n=>'Toucher le cristal '+n+' fois'},
+    buyAll:'Tout acheter', rebirthKeeps:'La recherche, les lignes telluriques, la progression des filons, le jardin, les titres et les récompenses de saison sont conservés.',
+    howto16:['Jardin, lignes telluriques et titres','Au 16e filon, le jardin de cristaux s’ouvre. Il pousse selon le calendrier, plus vite si vous le polissez chaque jour. Les cristaux poussés et la fin de chaque strate donnent des lignes telluriques, à dépenser en améliorations durables dans l’onglet Renaître. Les jours joués, les expéditions et plus encore donnent des titres ; vous pouvez en afficher un en haut de l’écran.'],
+  },
+  de:{
+    titles:['Siegelbrecher','Edelsteinkenner','Mineraliengelehrter','Wetterleser','Landwanderer','Hüter der Stille','Sternengräber','Legendensucher','Am Erdherz','Schichtenquerer','Tiefenreisender','Reisender ans Ende der Tiefe','Stammgast der Höhle','Bergmann eines Monats','Hundert-Tage-Bergmann','Bergmann eines Jahres','Bergmann zweier Jahre','Erster Neustart','Kristallneuzüchter','Kernsammler','Meister des Neustarts','Hauptmann','Verlässlicher Hauptmann','Großer Hauptmann','Legendärer Hauptmann','Gärtnerlehrling','Gärtner','Kristallgärtner','Gartenmeister','Schneesammler','Sakurasammler','Meeressammler','Ahornsammler','Wanderer der vier Jahreszeiten','Lichtsammler','Lichtjäger','Lichtkenner','Fleißige Seele','Stets hilfsbereit','Fleißig ein Jahr lang','Fleißige Hände','Unermüdliche Hände'],
+    gardenTitle:'Kristallgarten', gardenLead:'Er wächst nach dem Kalender um 1 pro Tag; bei 10 wird daraus ein Kristall. Polierst du einmal am Tag, wächst er an dem Tag um 1 mehr. Gewachsene Kristalle kommen ins Regal und bringen Erdadern.',
+    gardenLocked:n=>'Öffnet sich bei '+n, gardenPlot:i=>'Beet '+i, gardenGrow:(g,m)=>'Wachstum '+g+' / '+m,
+    polishBtn:'Polieren', polishedToday:'Heute schon poliert', polishVideo:'Video ansehen und noch einmal polieren', gardenGrown:n=>'Gewachsene Kristalle: '+n,
+    gardenDoneTitle:'Ein Kristall ist gewachsen', gardenDoneSub:n=>'Erdader +'+n, gardenOpenTitle:'Der Kristallgarten ist offen', gardenOpenSub:'Polier ihn jeden Tag im Tab „Bonus“',
+    leyTitle:'Erdadern', leyLead:'Eine bleibende Kraft, gesammelt am Ende jeder Schicht und im Kristallgarten. Ein Neustart nimmt sie nie weg.', leyHave:'Erdadern', leyLocked:n=>'Verfügbar ab '+n,
+    ley:{flow:['Aderstrom','Kristalleinnahmen +10 %'], core:['Kernresonanz','Kerne aus dem Neustart +5 %'], map:['Expeditionskarte','Expeditionen kommen 5 % früher zurück'],
+         prep:['Bereit zum Neugraben','Nach einem Neustart mit 10 eines Gebäudes starten (je Stufe eine Art mehr)'], plot:['Gartenbeet','Einen Kristall mehr gleichzeitig ziehen']},
+    leyCost:n=>'Erdadern '+n, leyMax:'Max.',
+    titlesTitle:'Titel', titlesLead:'Wähle einen deiner Titel, um ihn oben auf dem Bildschirm zu zeigen.', titleNone:'Nicht zeigen', titleGot:'TITEL', titleUse:'Zeigen', titleUsing:'Wird gezeigt',
+    cond:{seam:(n,s)=>'Ader '+n+' erreichen: '+s, stratum:n=>'Schicht '+n+' erreichen', days:n=>'An '+n+' Tagen spielen (insgesamt)', rebirth:n=>n+' Neustarts', exp:n=>n+' Expeditionen zurück',
+          garden:n=>n+' Kristalle im Garten ziehen', season:s=>'Das Andenken vom '+s+' erhalten', seasonAll:'Die Andenken aller vier Jahreszeiten erhalten', orbs:n=>n+' Kugeln fangen', quests:n=>'An '+n+' Tagen alle Aufträge erledigen', taps:n=>'Den Kristall '+n+'-mal antippen'},
+    buyAll:'Alles kaufen, was geht', rebirthKeeps:'Forschung, Erdadern, der Fortschritt in den Adern, der Kristallgarten, Titel und Saisonbelohnungen bleiben erhalten.',
+    howto16:['Kristallgarten, Erdadern und Titel','An der 16. Ader öffnet sich der Kristallgarten. Er wächst nach dem Kalender, schneller, wenn du ihn täglich polierst. Gewachsene Kristalle und das Ende jeder Schicht bringen Erdadern, die du im Tab „Neustart“ für bleibende Verbesserungen ausgibst. Gespielte Tage, Expeditionen und mehr bringen Titel; einen davon kannst du oben anzeigen.'],
+  },
+  it:{
+    titles:['Spezzasigilli','Intenditore di gemme','Studioso di minerali','Lettore del tempo','Viandante della terra','Custode del silenzio','Scavatore di stelle','Cercatore di leggende','Cuore della Terra raggiunto','Attraversatore di strati','Viaggiatore profondo','Viaggiatore degli abissi','Habitué della grotta','Minatore di un mese','Minatore di cento giorni','Minatore di un anno','Minatore di due anni','Prima rinascita','Ricoltivatore di cristalli','Raccoglitore di nuclei','Maestro della rinascita','Capitano','Capitano affidabile','Grande capitano','Capitano leggendario','Apprendista giardiniere','Giardiniere','Giardiniere di cristalli','Maestro giardiniere','Raccoglitore di neve','Raccoglitore di sakura','Raccoglitore di mare','Raccoglitore d’acero','Viandante delle quattro stagioni','Raccoglitore di luce','Cacciatore di luce','Collezionista di luce','Gran lavoratore','Sempre disponibile','Lavoratore di un anno','Mani operose','Mani instancabili'],
+    gardenTitle:'Giardino di cristalli', gardenLead:'Cresce di 1 al giorno secondo il calendario; a 10 diventa un cristallo. Lucidalo una volta al giorno e quel giorno cresce di 1 in più. I cristalli cresciuti vanno sulla mensola e danno linee telluriche.',
+    gardenLocked:n=>'Si apre raggiungendo '+n, gardenPlot:i=>'Aiuola '+i, gardenGrow:(g,m)=>'Crescita '+g+' / '+m,
+    polishBtn:'Lucida', polishedToday:'Già lucidato oggi', polishVideo:'Guarda un video per lucidare ancora', gardenGrown:n=>'Cristalli coltivati: '+n,
+    gardenDoneTitle:'È cresciuto un cristallo', gardenDoneSub:n=>'Linea tellurica +'+n, gardenOpenTitle:'Il giardino di cristalli è aperto', gardenOpenSub:'Lucidalo ogni giorno nella scheda Bonus',
+    leyTitle:'Linee telluriche', leyLead:'Una forza duratura raccolta alla fine di ogni strato e nel giardino di cristalli. La rinascita non la toglie mai.', leyHave:'Linee telluriche', leyLocked:n=>'Disponibile raggiungendo '+n,
+    ley:{flow:['Flusso tellurico','Entrate di cristalli +10%'], core:['Risonanza dei nuclei','Nuclei dalla rinascita +5%'], map:['Mappa di spedizione','Le spedizioni tornano il 5% prima'],
+         prep:['Pronti a riscavare','Dopo una rinascita, parti con 10 di un edificio (uno in più per livello)'], plot:['Aiuola del giardino','Coltiva un cristallo in più alla volta']},
+    leyCost:n=>'Linee '+n, leyMax:'Max',
+    titlesTitle:'Titoli', titlesLead:'Scegli uno dei tuoi titoli per mostrarlo in cima allo schermo.', titleNone:'Non mostrare', titleGot:'TITOLO', titleUse:'Mostra', titleUsing:'Mostrato',
+    cond:{seam:(n,s)=>'Raggiungi la vena '+n+', '+s, stratum:n=>'Raggiungi lo strato '+n, days:n=>'Gioca '+n+' giorni (in totale)', rebirth:n=>'Rinasci '+n+' volte', exp:n=>n+' ritorni di spedizione',
+          garden:n=>'Coltiva '+n+' cristalli in giardino', season:s=>'Ottieni il ricordo dell’'+s.toLowerCase(), seasonAll:'Ottieni i ricordi di tutte e quattro le stagioni', orbs:n=>'Prendi '+n+' sfere', quests:n=>'Completa le richieste di oggi per '+n+' giorni', taps:n=>'Tocca il cristallo '+n+' volte'},
+    buyAll:'Compra tutto il possibile', rebirthKeeps:'Ricerca, linee telluriche, avanzamento nelle vene, giardino, titoli e ricompense stagionali restano.',
+    howto16:['Giardino, linee telluriche e titoli','Alla 16ª vena si apre il giardino di cristalli. Cresce secondo il calendario, più in fretta se lo lucidi ogni giorno. I cristalli cresciuti e la fine di ogni strato danno linee telluriche, da spendere in potenziamenti duraturi nella scheda Rinascita. Giorni giocati, spedizioni e altro danno titoli; puoi mostrarne uno in cima allo schermo.'],
+  },
+  pt:{
+    titles:['Quebrador de selos','Conhecedor de gemas','Estudioso de minerais','Leitor do tempo','Andarilho da terra','Guardião do silêncio','Escavador de estrelas','Buscador de lendas','Coração da Terra alcançado','Atravessador de estratos','Viajante das profundezas','Viajante dos confins','Frequentador da caverna','Minerador de um mês','Minerador de cem dias','Minerador de um ano','Minerador de dois anos','Primeiro renascimento','Recultivador de cristais','Coletor de núcleos','Mestre do renascimento','Capitão','Capitão de confiança','Grande capitão','Capitão lendário','Aprendiz de jardineiro','Jardineiro','Jardineiro de cristais','Mestre jardineiro','Coletor de neve','Coletor de sakura','Coletor do mar','Coletor de bordo','Viajante das quatro estações','Catador de luz','Caçador de luz','Colecionador de luz','Trabalhador dedicado','Sempre prestativo','Trabalhador de um ano','Mãos ocupadas','Mãos incansáveis'],
+    gardenTitle:'Jardim de cristais', gardenLead:'Cresce 1 por dia pelo calendário; ao chegar a 10, vira um cristal. Polindo uma vez por dia, ele cresce mais 1 naquele dia. Os cristais crescidos vão para a prateleira e dão linhas telúricas.',
+    gardenLocked:n=>'Abre ao chegar a '+n, gardenPlot:i=>'Canteiro '+i, gardenGrow:(g,m)=>'Crescimento '+g+' / '+m,
+    polishBtn:'Polir', polishedToday:'Já polido hoje', polishVideo:'Assistir a um vídeo para polir de novo', gardenGrown:n=>'Cristais cultivados: '+n,
+    gardenDoneTitle:'Um cristal cresceu', gardenDoneSub:n=>'Linha telúrica +'+n, gardenOpenTitle:'O jardim de cristais abriu', gardenOpenSub:'Polir todo dia na aba Bônus',
+    leyTitle:'Linhas telúricas', leyLead:'Uma força duradoura juntada no fim de cada estrato e no jardim de cristais. O renascimento nunca a tira.', leyHave:'Linhas telúricas', leyLocked:n=>'Disponível ao chegar a '+n,
+    ley:{flow:['Fluxo telúrico','Ganho de cristais +10%'], core:['Ressonância dos núcleos','Núcleos do renascimento +5%'], map:['Mapa de expedição','As expedições voltam 5% antes'],
+         prep:['Pronto para cavar de novo','Depois de renascer, comece com 10 de uma construção (uma a mais por nível)'], plot:['Canteiro do jardim','Cultive um cristal a mais por vez']},
+    leyCost:n=>'Linhas '+n, leyMax:'Máx.',
+    titlesTitle:'Títulos', titlesLead:'Escolha um dos seus títulos para mostrá-lo no alto da tela.', titleNone:'Não mostrar', titleGot:'TÍTULO', titleUse:'Mostrar', titleUsing:'Mostrando',
+    cond:{seam:(n,s)=>'Chegar ao veio '+n+', '+s, stratum:n=>'Chegar ao estrato '+n, days:n=>'Jogar em '+n+' dias (no total)', rebirth:n=>'Renascer '+n+' vezes', exp:n=>n+' retornos de expedição',
+          garden:n=>'Cultivar '+n+' cristais no jardim', season:s=>'Ganhar a lembrança do '+s.toLowerCase(), seasonAll:'Ganhar as lembranças das quatro estações', orbs:n=>'Pegar '+n+' orbes', quests:n=>'Concluir os pedidos de hoje em '+n+' dias', taps:n=>'Tocar no cristal '+n+' vezes'},
+    buyAll:'Comprar tudo o que der', rebirthKeeps:'Pesquisa, linhas telúricas, avanço nos veios, jardim, títulos e recompensas da estação continuam.',
+    howto16:['Jardim, linhas telúricas e títulos','No 16º veio abre o jardim de cristais. Ele cresce pelo calendário, mais rápido se você o polir todo dia. Os cristais crescidos e o fim de cada estrato dão linhas telúricas, que você usa em melhorias duradouras na aba Renascer. Dias jogados, expedições e mais dão títulos, e você pode mostrar um no alto da tela.'],
+  },
+  nl:{
+    titles:['Zegelbreker','Edelsteenkenner','Mineralengeleerde','Weerlezer','Landreiziger','Hoeder van de stilte','Sterrengraver','Legendezoeker','Aardhart bereikt','Lagenoversteker','Dieptereiziger','Reiziger naar het diepste','Vaste gast van de grot','Mijnwerker van een maand','Honderddagenmijnwerker','Mijnwerker van een jaar','Mijnwerker van twee jaar','Eerste herstart','Kristalherkweker','Kernverzamelaar','Meester van de herstart','Kapitein','Betrouwbare kapitein','Grote kapitein','Legendarische kapitein','Leerling-tuinier','Tuinier','Kristaltuinier','Meestertuinier','Sneeuwverzamelaar','Sakuraverzamelaar','Zeeverzamelaar','Esdoornverzamelaar','Reiziger der vier seizoenen','Lichtraper','Lichtjager','Lichtverzamelaar','Harde werker','Altijd behulpzaam','Werker van een jaar','Bezige handen','Onvermoeibare handen'],
+    gardenTitle:'Kristaltuin', gardenLead:'Hij groeit volgens de kalender 1 per dag; bij 10 wordt het een kristal. Poets hem één keer per dag en hij groeit die dag 1 extra. Gegroeide kristallen gaan op de plank en geven aardaders.',
+    gardenLocked:n=>'Gaat open bij '+n, gardenPlot:i=>'Bed '+i, gardenGrow:(g,m)=>'Groei '+g+' / '+m,
+    polishBtn:'Poetsen', polishedToday:'Vandaag al gepoetst', polishVideo:'Bekijk een video om nog eens te poetsen', gardenGrown:n=>'Gekweekte kristallen: '+n,
+    gardenDoneTitle:'Er is een kristal gegroeid', gardenDoneSub:n=>'Aardader +'+n, gardenOpenTitle:'De kristaltuin is open', gardenOpenSub:'Poets hem elke dag in het tabblad Bonus',
+    leyTitle:'Aardaders', leyLead:'Een blijvende kracht, verzameld aan het einde van elke laag en in de kristaltuin. Een herstart neemt hem nooit af.', leyHave:'Aardaders', leyLocked:n=>'Beschikbaar vanaf '+n,
+    ley:{flow:['Aderstroom','Kristalinkomsten +10%'], core:['Kernresonantie','Kernen uit een herstart +5%'], map:['Expeditiekaart','Expedities komen 5% eerder terug'],
+         prep:['Klaar om opnieuw te graven','Na een herstart begin je met 10 van een gebouw (één soort meer per niveau)'], plot:['Tuinbed','Kweek één kristal meer tegelijk']},
+    leyCost:n=>'Aardaders '+n, leyMax:'Max',
+    titlesTitle:'Titels', titlesLead:'Kies een van je titels om die bovenaan het scherm te tonen.', titleNone:'Niet tonen', titleGot:'TITEL', titleUse:'Tonen', titleUsing:'Getoond',
+    cond:{seam:(n,s)=>'Bereik ader '+n+', '+s, stratum:n=>'Bereik laag '+n, days:n=>'Speel op '+n+' dagen (in totaal)', rebirth:n=>n+' keer herstart', exp:n=>n+' expedities terug',
+          garden:n=>'Kweek '+n+' kristallen in de tuin', season:s=>'Krijg het souvenir van het '+s.toLowerCase(), seasonAll:'Krijg de souvenirs van alle vier seizoenen', orbs:n=>'Vang '+n+' bollen', quests:n=>'Rond op '+n+' dagen alle opdrachten af', taps:n=>'Tik '+n+' keer op het kristal'},
+    buyAll:'Alles kopen wat kan', rebirthKeeps:'Onderzoek, aardaders, je voortgang in de aders, de kristaltuin, titels en seizoensbeloningen blijven.',
+    howto16:['Kristaltuin, aardaders en titels','Bij de 16e ader gaat de kristaltuin open. Hij groeit volgens de kalender, sneller als je hem elke dag poetst. Gegroeide kristallen en het einde van elke laag geven aardaders, die je in het tabblad Herstart aan blijvende verbeteringen besteedt. Gespeelde dagen, expedities en meer geven titels; er kan er één bovenaan staan.'],
+  },
+  pl:{
+    titles:['Łamacz pieczęci','Znawca klejnotów','Uczony od minerałów','Czytający pogodę','Wędrowiec lądów','Strażnik ciszy','Kopacz gwiazd','Poszukiwacz legend','U serca Ziemi','Przekraczający warstwy','Podróżnik głębin','Podróżnik na krańce głębin','Bywalec jaskini','Górnik miesiąca','Górnik stu dni','Górnik roku','Górnik dwóch lat','Pierwsze odrodzenie','Hodowca kryształów na nowo','Zbieracz rdzeni','Mistrz odrodzenia','Kapitan','Zaufany kapitan','Wielki kapitan','Legendarny kapitan','Uczeń ogrodnika','Ogrodnik','Ogrodnik kryształów','Mistrz ogrodnik','Zbieracz śniegu','Zbieracz sakury','Zbieracz morza','Zbieracz klonu','Wędrowiec czterech pór roku','Zbieracz światła','Łowca światła','Kolekcjoner światła','Pracowita dusza','Zawsze pomocny','Pracowity przez rok','Pracowite dłonie','Niestrudzone dłonie'],
+    gardenTitle:'Ogród kryształów', gardenLead:'Rośnie o 1 dziennie według kalendarza; przy 10 staje się kryształem. Wypoleruj go raz dziennie, a tego dnia urośnie o 1 więcej. Wyhodowane kryształy trafiają na półkę i dają żyły ziemi.',
+    gardenLocked:n=>'Otwiera się po dotarciu do: '+n, gardenPlot:i=>'Grządka '+i, gardenGrow:(g,m)=>'Wzrost '+g+' / '+m,
+    polishBtn:'Poleruj', polishedToday:'Dziś już wypolerowano', polishVideo:'Obejrzyj wideo, by polerować jeszcze raz', gardenGrown:n=>'Wyhodowane kryształy: '+n,
+    gardenDoneTitle:'Wyrósł kryształ', gardenDoneSub:n=>'Żyła ziemi +'+n, gardenOpenTitle:'Ogród kryształów jest otwarty', gardenOpenSub:'Poleruj go codziennie w zakładce Premie',
+    leyTitle:'Żyły ziemi', leyLead:'Trwała siła zbierana na końcu każdej warstwy i w ogrodzie kryształów. Odrodzenie nigdy jej nie zabiera.', leyHave:'Żyły ziemi', leyLocked:n=>'Dostępne po dotarciu do: '+n,
+    ley:{flow:['Przepływ żył','Dochód z kryształów +10%'], core:['Rezonans rdzeni','Rdzenie z odrodzenia +5%'], map:['Mapa wypraw','Wyprawy wracają o 5% szybciej'],
+         prep:['Gotowi do kopania','Po odrodzeniu zaczynasz z 10 sztukami budynku (z każdym poziomem o jeden rodzaj więcej)'], plot:['Grządka ogrodu','Hoduj jeden kryształ więcej naraz']},
+    leyCost:n=>'Żyły '+n, leyMax:'Maks.',
+    titlesTitle:'Tytuły', titlesLead:'Wybierz jeden ze swoich tytułów, by pokazać go u góry ekranu.', titleNone:'Nie pokazuj', titleGot:'TYTUŁ', titleUse:'Pokaż', titleUsing:'Widoczny',
+    cond:{seam:(n,s)=>'Dotrzyj do żyły '+n+': '+s, stratum:n=>'Dotrzyj do warstwy '+n, days:n=>'Graj przez '+n+' dni (łącznie)', rebirth:n=>'Odródź się '+n+' razy', exp:n=>'Powroty wypraw: '+n,
+          garden:n=>'Wyhoduj '+n+' kryształów w ogrodzie', season:s=>'Zdobądź pamiątkę: '+s, seasonAll:'Zdobądź pamiątki wszystkich czterech pór roku', orbs:n=>'Złap '+n+' kul', quests:n=>'Ukończ dzisiejsze zlecenia przez '+n+' dni', taps:n=>'Stuknij kryształ '+n+' razy'},
+    buyAll:'Kup wszystko, co się da', rebirthKeeps:'Badania, żyły ziemi, postęp w żyłach, ogród, tytuły i nagrody sezonowe zostają.',
+    howto16:['Ogród, żyły ziemi i tytuły','Przy 16. żyle otwiera się ogród kryształów. Rośnie według kalendarza, szybciej, gdy polerujesz go codziennie. Wyhodowane kryształy i koniec każdej warstwy dają żyły ziemi, które wydajesz na trwałe ulepszenia w zakładce Odrodzenie. Dni gry, wyprawy i inne dają tytuły; jeden możesz pokazać u góry ekranu.'],
+  },
+  ru:{
+    titles:['Снимающий печати','Знаток самоцветов','Учёный-минералог','Читающий погоду','Странник земель','Хранитель тишины','Копатель звёзд','Искатель легенд','Достигший сердца Земли','Пересекающий пласты','Путник глубин','Путник у края глубин','Завсегдатай пещеры','Шахтёр месяца','Шахтёр ста дней','Шахтёр года','Шахтёр двух лет','Первое перерождение','Выращивающий заново','Собиратель ядер','Мастер перерождения','Капитан','Надёжный капитан','Славный капитан','Легендарный капитан','Ученик садовника','Садовник','Садовник кристаллов','Мастер-садовник','Собиратель снега','Собиратель сакуры','Собиратель моря','Собиратель клёна','Странник четырёх сезонов','Подбирающий свет','Охотник за светом','Собиратель света','Труженик','Всегда на подхвате','Труженик года','Неутомимые руки','Неустанные руки'],
+    gardenTitle:'Сад кристаллов', gardenLead:'Растёт на 1 в день по календарю; на 10 становится кристаллом. Полируйте раз в день — и в этот день он вырастет ещё на 1. Выросшие кристаллы встают на полку и дают земные жилы.',
+    gardenLocked:n=>'Откроется на жиле «'+n+'»', gardenPlot:i=>'Грядка '+i, gardenGrow:(g,m)=>'Рост '+g+' / '+m,
+    polishBtn:'Полировать', polishedToday:'Сегодня уже отполировано', polishVideo:'Посмотреть видео и отполировать ещё раз', gardenGrown:n=>'Выращено кристаллов: '+n,
+    gardenDoneTitle:'Вырос кристалл', gardenDoneSub:n=>'Земная жила +'+n, gardenOpenTitle:'Сад кристаллов открыт', gardenOpenSub:'Полируйте его каждый день во вкладке «Бонусы»',
+    leyTitle:'Земные жилы', leyLead:'Постоянная сила, которая копится в конце каждого пласта и в саду кристаллов. Перерождение её не забирает.', leyHave:'Земные жилы', leyLocked:n=>'Станет доступно на жиле «'+n+'»',
+    ley:{flow:['Течение жил','Доход кристаллов +10%'], core:['Резонанс ядер','Ядра за перерождение +5%'], map:['Карта экспедиции','Экспедиции возвращаются на 5% быстрее'],
+         prep:['Готовность копать заново','После перерождения начинаете с 10 построек одного вида (за уровень — ещё один вид)'], plot:['Грядка сада','Выращивать на один кристалл больше за раз']},
+    leyCost:n=>'Жилы: '+n, leyMax:'Макс.',
+    titlesTitle:'Титулы', titlesLead:'Выберите один из своих титулов — он появится вверху экрана.', titleNone:'Не показывать', titleGot:'ТИТУЛ', titleUse:'Показать', titleUsing:'Показан',
+    cond:{seam:(n,s)=>'Дойти до жилы '+n+': '+s, stratum:n=>'Дойти до пласта '+n, days:n=>'Играть '+n+' дн. (всего)', rebirth:n=>'Переродиться '+n+' раз', exp:n=>'Возвращений экспедиций: '+n,
+          garden:n=>'Вырастить в саду кристаллов: '+n, season:s=>'Получить сувенир: '+s, seasonAll:'Получить сувениры всех четырёх сезонов', orbs:n=>'Поймать сфер: '+n, quests:n=>'Выполнить все задания на сегодня: '+n+' дн.', taps:n=>'Нажать на кристалл '+n+' раз'},
+    buyAll:'Купить всё, что можно', rebirthKeeps:'Исследования, земные жилы, продвижение по жилам, сад, титулы и сезонные награды сохраняются.',
+    howto16:['Сад, земные жилы и титулы','На 16-й жиле открывается сад кристаллов. Он растёт по календарю, быстрее — если полировать его каждый день. Выросшие кристаллы и конец каждого пласта дают земные жилы; их можно тратить на постоянные улучшения во вкладке «Ядра». Дни в игре, экспедиции и другое дают титулы, и один можно показать вверху экрана.'],
+  },
+  tr:{
+    titles:['Mühür Kırıcı','Mücevher Uzmanı','Maden Bilgini','Havayı Okuyan','Toprak Gezgini','Sessizliğin Bekçisi','Yıldız Kazıcı','Efsane Avcısı','Dünyanın Kalbine Ulaşan','Katman Aşan','Derinlik Gezgini','Derinliklerin Sonundaki Gezgin','Mağaranın Müdavimi','Bir Aylık Madenci','Yüz Günlük Madenci','Bir Yıllık Madenci','İki Yıllık Madenci','İlk Yeniden Doğuş','Kristali Yeniden Büyüten','Çekirdek Toplayıcı','Yeniden Doğuş Ustası','Kaptan','Güvenilir Kaptan','Büyük Kaptan','Efsanevi Kaptan','Çırak Bahçıvan','Bahçıvan','Kristal Bahçıvanı','Usta Bahçıvan','Kar Toplayıcı','Sakura Toplayıcı','Deniz Toplayıcı','Akçaağaç Toplayıcı','Dört Mevsim Gezgini','Işık Toplayan','Işık Avcısı','Işık Koleksiyoncusu','Çalışkan','Her Zaman Yardımsever','Bir Yılın Çalışkanı','Çalışkan Eller','Yorulmak Bilmeyen Eller'],
+    gardenTitle:'Kristal bahçesi', gardenLead:'Takvime göre günde 1 büyür; 10 olunca kristale dönüşür. Günde bir kez cilalarsan o gün 1 daha büyür. Büyüyen kristaller rafa konur ve yer damarı verir.',
+    gardenLocked:n=>n+' damarına varınca açılır', gardenPlot:i=>'Parsel '+i, gardenGrow:(g,m)=>'Büyüme '+g+' / '+m,
+    polishBtn:'Cilala', polishedToday:'Bugün zaten cilalandı', polishVideo:'Video izleyip bir kez daha cilala', gardenGrown:n=>'Büyütülen kristal: '+n,
+    gardenDoneTitle:'Bir kristal büyüdü', gardenDoneSub:n=>'Yer damarı +'+n, gardenOpenTitle:'Kristal bahçesi açıldı', gardenOpenSub:'Bonus sekmesinde her gün cilalayabilirsin',
+    leyTitle:'Yer damarı', leyLead:'Her katmanın sonunda ve kristal bahçesinde toplanan kalıcı güç. Yeniden doğuş onu asla almaz.', leyHave:'Yer damarı', leyLocked:n=>n+' damarına varınca kullanılabilir',
+    ley:{flow:['Damar akışı','Kristal geliri +%10'], core:['Çekirdek rezonansı','Yeniden doğuştan gelen çekirdek +%5'], map:['Sefer haritası','Seferler %5 daha erken döner'],
+         prep:['Yeniden kazmaya hazır','Yeniden doğuştan sonra bir yapıdan 10 tane ile başla (her seviyede bir tür daha)'], plot:['Bahçe parseli','Aynı anda bir kristal daha büyüt']},
+    leyCost:n=>'Damar '+n, leyMax:'Maks.',
+    titlesTitle:'Unvanlar', titlesLead:'Ekranın üstünde göstermek için unvanlarından birini seç.', titleNone:'Gösterme', titleGot:'UNVAN', titleUse:'Göster', titleUsing:'Gösteriliyor',
+    cond:{seam:(n,s)=>n+'. damar '+s+'’e var', stratum:n=>n+'. katmana var', days:n=>'Toplam '+n+' gün oyna', rebirth:n=>n+' kez yeniden doğ', exp:n=>n+' sefer dönüşü',
+          garden:n=>'Bahçede '+n+' kristal büyüt', season:s=>s+' hatırasını kazan', seasonAll:'Dört mevsimin hatıralarını kazan', orbs:n=>n+' küre yakala', quests:n=>n+' gün bugünün görevlerini bitir', taps:n=>'Kristale '+n+' kez dokun'},
+    buyAll:'Alınabilen her şeyi al', rebirthKeeps:'Araştırma, yer damarları, damar ilerlemesi, bahçe, unvanlar ve mevsim ödülleri korunur.',
+    howto16:['Bahçe, yer damarı ve unvanlar','16. damarda kristal bahçesi açılır. Takvime göre büyür; her gün cilalarsan daha hızlı. Büyüyen kristaller ve her katmanın sonu yer damarı verir; bunları Çekirdek sekmesinde kalıcı geliştirmelere harcarsın. Oynanan günler, seferler ve daha fazlası unvan kazandırır; birini ekranın üstünde gösterebilirsin.'],
+  },
+  vi:{
+    titles:['Người phá phong ấn','Người sành ngọc','Học giả khoáng thạch','Người đọc thời tiết','Kẻ băng qua đất liền','Người canh giữ tĩnh lặng','Người đào sao','Người tìm huyền thoại','Người chạm tới tâm địa cầu','Người vượt địa tầng','Lữ khách chốn sâu','Lữ khách nơi tận cùng','Khách quen của hang','Thợ mỏ một tháng','Thợ mỏ trăm ngày','Thợ mỏ một năm','Thợ mỏ hai năm','Tái sinh đầu tiên','Người nuôi lại tinh thể','Người gom lõi','Bậc thầy tái sinh','Đội trưởng','Đội trưởng đáng tin','Đội trưởng lừng danh','Đội trưởng huyền thoại','Người làm vườn tập sự','Người làm vườn','Người làm vườn tinh thể','Bậc thầy làm vườn','Người gom tuyết','Người gom anh đào','Người gom biển','Người gom lá phong','Người du hành bốn mùa','Người nhặt ánh sáng','Người đuổi ánh sáng','Nhà sưu tầm ánh sáng','Người chăm chỉ','Luôn sẵn lòng giúp đỡ','Người chăm chỉ cả năm','Đôi tay siêng năng','Đôi tay không ngừng nghỉ'],
+    gardenTitle:'Vườn tinh thể', gardenLead:'Mỗi ngày lớn thêm 1 theo lịch; đến 10 sẽ thành một tinh thể. Đánh bóng mỗi ngày một lần thì hôm đó lớn thêm 1 nữa. Tinh thể đã lớn được bày lên kệ và cho địa mạch.',
+    gardenLocked:n=>'Mở khi đến '+n, gardenPlot:i=>'Ô '+i, gardenGrow:(g,m)=>'Lớn '+g+' / '+m,
+    polishBtn:'Đánh bóng', polishedToday:'Hôm nay đã đánh bóng', polishVideo:'Xem video để đánh bóng thêm lần nữa', gardenGrown:n=>'Tinh thể đã trồng: '+n,
+    gardenDoneTitle:'Một tinh thể đã lớn', gardenDoneSub:n=>'Địa mạch +'+n, gardenOpenTitle:'Vườn tinh thể đã mở', gardenOpenSub:'Đánh bóng mỗi ngày ở thẻ Thưởng',
+    leyTitle:'Địa mạch', leyLead:'Sức mạnh lâu dài tích lũy ở cuối mỗi tầng và trong vườn tinh thể. Tái sinh không làm mất nó.', leyHave:'Địa mạch đang có', leyLocked:n=>'Dùng được khi đến '+n,
+    ley:{flow:['Dòng địa mạch','Thu nhập tinh thể +10%'], core:['Cộng hưởng lõi','Lõi từ tái sinh +5%'], map:['Bản đồ thám hiểm','Đội thám hiểm về sớm hơn 5%'],
+         prep:['Sẵn sàng đào lại','Sau khi tái sinh, bắt đầu với 10 công trình (mỗi cấp thêm một loại)'], plot:['Ô vườn','Trồng thêm một tinh thể cùng lúc']},
+    leyCost:n=>'Địa mạch '+n, leyMax:'Tối đa',
+    titlesTitle:'Danh hiệu', titlesLead:'Chọn một danh hiệu đã có để hiện ở phía trên màn hình.', titleNone:'Không hiện', titleGot:'DANH HIỆU', titleUse:'Hiện', titleUsing:'Đang hiện',
+    cond:{seam:(n,s)=>'Đến mạch thứ '+n+': '+s, stratum:n=>'Đến tầng '+n, days:n=>'Chơi '+n+' ngày (tổng cộng)', rebirth:n=>'Tái sinh '+n+' lần', exp:n=>'Đội thám hiểm về '+n+' lần',
+          garden:n=>'Trồng '+n+' tinh thể trong vườn', season:s=>'Nhận kỷ vật của '+s.toLowerCase(), seasonAll:'Nhận kỷ vật của cả bốn mùa', orbs:n=>'Bắt '+n+' quả cầu', quests:n=>'Hoàn thành nhiệm vụ hôm nay trong '+n+' ngày', taps:n=>'Chạm vào tinh thể '+n+' lần'},
+    buyAll:'Mua hết những gì có thể', rebirthKeeps:'Nghiên cứu, địa mạch, tiến độ mạch khoáng, vườn, danh hiệu và phần thưởng theo mùa đều được giữ lại.',
+    howto16:['Vườn, địa mạch và danh hiệu','Đến mạch thứ 16, vườn tinh thể sẽ mở. Vườn lớn theo lịch, nhanh hơn nếu bạn đánh bóng mỗi ngày. Tinh thể đã lớn và cuối mỗi tầng cho địa mạch, dùng để mua nâng cấp lâu dài ở thẻ Tái sinh. Số ngày chơi, đội thám hiểm và nhiều thứ khác cho danh hiệu; bạn có thể hiện một danh hiệu ở phía trên màn hình.'],
+  },
+  th:{
+    titles:['ผู้ทลายผนึก','ผู้เชี่ยวชาญอัญมณี','นักปราชญ์แร่','ผู้อ่านดินฟ้าอากาศ','ผู้ข้ามแผ่นดิน','ผู้พิทักษ์ความเงียบ','ผู้ขุดดวงดาว','ผู้ตามหาตำนาน','ผู้แตะหัวใจโลก','ผู้ข้ามชั้นหิน','นักเดินทางแห่งความลึก','นักเดินทางสุดขอบความลึก','ขาประจำถ้ำ','นักขุดหนึ่งเดือน','นักขุดร้อยวัน','นักขุดหนึ่งปี','นักขุดสองปี','การเกิดใหม่ครั้งแรก','ผู้ปลูกผลึกใหม่','ผู้รวบรวมแกน','ปรมาจารย์การเกิดใหม่','หัวหน้าคณะ','หัวหน้าคณะที่ไว้ใจได้','หัวหน้าคณะผู้ยิ่งใหญ่','หัวหน้าคณะในตำนาน','คนสวนฝึกหัด','คนสวน','คนสวนผลึก','ปรมาจารย์แห่งสวน','ผู้เก็บหิมะ','ผู้เก็บซากุระ','ผู้เก็บทะเล','ผู้เก็บใบเมเปิล','ผู้เดินทางผ่านสี่ฤดู','ผู้เก็บแสง','ผู้ไล่ตามแสง','นักสะสมแสง','คนขยัน','พร้อมช่วยเสมอ','คนขยันตลอดปี','มือขยัน','มือไม่รู้เหนื่อย'],
+    gardenTitle:'สวนผลึก', gardenLead:'โตวันละ 1 ตามปฏิทิน เมื่อถึง 10 จะกลายเป็นผลึก ขัดวันละครั้ง วันนั้นจะโตเพิ่มอีก 1 ผลึกที่โตแล้วจะวางบนชั้นและได้สายแร่ใต้พิภพ',
+    gardenLocked:n=>'เปิดเมื่อถึง '+n, gardenPlot:i=>'แปลง '+i, gardenGrow:(g,m)=>'เติบโต '+g+' / '+m,
+    polishBtn:'ขัด', polishedToday:'วันนี้ขัดแล้ว', polishVideo:'ดูวิดีโอเพื่อขัดอีกครั้ง', gardenGrown:n=>'ผลึกที่ปลูกแล้ว '+n+' ชิ้น',
+    gardenDoneTitle:'ผลึกโตแล้ว', gardenDoneSub:n=>'สายแร่ใต้พิภพ +'+n, gardenOpenTitle:'สวนผลึกเปิดแล้ว', gardenOpenSub:'ขัดได้ทุกวันในแท็บโบนัส',
+    leyTitle:'สายแร่ใต้พิภพ', leyLead:'พลังถาวรที่สะสมเมื่อถึงปลายแต่ละชั้นหินและในสวนผลึก การเกิดใหม่ไม่ทำให้หายไป', leyHave:'สายแร่ใต้พิภพที่มี', leyLocked:n=>'ใช้ได้เมื่อถึง '+n,
+    ley:{flow:['กระแสสายแร่','รายได้ผลึก +10%'], core:['การสั่นพ้องของแกน','แกนจากการเกิดใหม่ +5%'], map:['แผนที่คณะสำรวจ','คณะสำรวจกลับเร็วขึ้น 5%'],
+         prep:['พร้อมขุดใหม่','หลังเกิดใหม่ เริ่มด้วยสิ่งก่อสร้าง 10 ชิ้น (ระดับละหนึ่งชนิด)'], plot:['แปลงสวน','ปลูกผลึกพร้อมกันได้เพิ่มอีก 1']},
+    leyCost:n=>'สายแร่ '+n, leyMax:'สูงสุด',
+    titlesTitle:'ฉายา', titlesLead:'เลือกฉายาที่ได้รับหนึ่งอย่างเพื่อแสดงที่ด้านบนของหน้าจอ', titleNone:'ไม่แสดง', titleGot:'ฉายา', titleUse:'แสดง', titleUsing:'กำลังแสดง',
+    cond:{seam:(n,s)=>'ไปถึงสายแร่ที่ '+n+' '+s, stratum:n=>'ไปถึงชั้นหินที่ '+n, days:n=>'เล่นรวม '+n+' วัน', rebirth:n=>'เกิดใหม่ '+n+' ครั้ง', exp:n=>'คณะสำรวจกลับมา '+n+' ครั้ง',
+          garden:n=>'ปลูกผลึกในสวน '+n+' ชิ้น', season:s=>'ได้ของที่ระลึกจาก'+s, seasonAll:'ได้ของที่ระลึกครบทั้งสี่ฤดู', orbs:n=>'เก็บลูกแสง '+n+' ลูก', quests:n=>'ทำภารกิจวันนี้ครบ '+n+' วัน', taps:n=>'แตะผลึก '+n+' ครั้ง'},
+    buyAll:'ซื้อทั้งหมดที่ซื้อได้', rebirthKeeps:'งานวิจัย สายแร่ใต้พิภพ ความคืบหน้าสายแร่ สวน ฉายา และรางวัลตามฤดูกาล จะยังอยู่ครบ',
+    howto16:['สวน สายแร่ใต้พิภพ และฉายา','เมื่อถึงสายแร่ที่ 16 สวนผลึกจะเปิด สวนจะโตตามปฏิทิน และโตเร็วขึ้นถ้าขัดทุกวัน ผลึกที่โตแล้วและปลายแต่ละชั้นหินให้สายแร่ใต้พิภพ ซึ่งใช้ซื้อการเสริมพลังถาวรได้ในแท็บเกิดใหม่ จำนวนวันที่เล่น คณะสำรวจ และอื่น ๆ จะให้ฉายา เลือกแสดงหนึ่งอย่างที่ด้านบนหน้าจอได้'],
+  },
+  id:{
+    titles:['Pemecah Segel','Ahli Permata','Cendekiawan Mineral','Pembaca Cuaca','Pengembara Daratan','Penjaga Keheningan','Penggali Bintang','Pencari Legenda','Penyentuh Jantung Bumi','Penyeberang Lapisan','Pengembara Kedalaman','Pengembara Ujung Kedalaman','Pelanggan Gua','Penambang Sebulan','Penambang Seratus Hari','Penambang Setahun','Penambang Dua Tahun','Lahir Ulang Pertama','Penumbuh Ulang Kristal','Pengumpul Inti','Ahli Lahir Ulang','Kapten','Kapten Andalan','Kapten Hebat','Kapten Legendaris','Tukang Kebun Magang','Tukang Kebun','Tukang Kebun Kristal','Ahli Kebun','Pengumpul Salju','Pengumpul Sakura','Pengumpul Laut','Pengumpul Maple','Pengembara Empat Musim','Pemungut Cahaya','Pengejar Cahaya','Kolektor Cahaya','Pekerja Rajin','Selalu Siap Membantu','Pekerja Setahun','Tangan Rajin','Tangan Tak Kenal Lelah'],
+    gardenTitle:'Kebun kristal', gardenLead:'Tumbuh 1 per hari menurut kalender; di 10 menjadi kristal. Gosok sekali sehari dan hari itu tumbuh 1 lagi. Kristal yang tumbuh dipajang di rak dan memberi urat bumi.',
+    gardenLocked:n=>'Terbuka saat tiba di '+n, gardenPlot:i=>'Petak '+i, gardenGrow:(g,m)=>'Tumbuh '+g+' / '+m,
+    polishBtn:'Gosok', polishedToday:'Sudah digosok hari ini', polishVideo:'Tonton video untuk menggosok lagi', gardenGrown:n=>'Kristal yang ditanam: '+n,
+    gardenDoneTitle:'Sebuah kristal tumbuh', gardenDoneSub:n=>'Urat bumi +'+n, gardenOpenTitle:'Kebun kristal terbuka', gardenOpenSub:'Gosok setiap hari di tab Bonus',
+    leyTitle:'Urat bumi', leyLead:'Kekuatan permanen yang terkumpul di ujung setiap lapisan dan di kebun kristal. Lahir ulang tidak menghapusnya.', leyHave:'Urat bumi dimiliki', leyLocked:n=>'Bisa dipakai saat tiba di '+n,
+    ley:{flow:['Aliran urat','Pendapatan kristal +10%'], core:['Resonansi inti','Inti dari lahir ulang +5%'], map:['Peta ekspedisi','Ekspedisi kembali 5% lebih cepat'],
+         prep:['Siap menggali lagi','Setelah lahir ulang, mulai dengan 10 bangunan (satu jenis lagi tiap level)'], plot:['Petak kebun','Tanam satu kristal lagi sekaligus']},
+    leyCost:n=>'Urat '+n, leyMax:'Maks.',
+    titlesTitle:'Gelar', titlesLead:'Pilih salah satu gelarmu untuk ditampilkan di bagian atas layar.', titleNone:'Jangan tampilkan', titleGot:'GELAR', titleUse:'Tampilkan', titleUsing:'Ditampilkan',
+    cond:{seam:(n,s)=>'Tiba di urat ke-'+n+': '+s, stratum:n=>'Tiba di lapisan '+n, days:n=>'Bermain '+n+' hari (total)', rebirth:n=>'Lahir ulang '+n+' kali', exp:n=>n+' kali ekspedisi kembali',
+          garden:n=>'Tanam '+n+' kristal di kebun', season:s=>'Dapatkan kenang-kenangan '+s.toLowerCase(), seasonAll:'Dapatkan kenang-kenangan keempat musim', orbs:n=>'Tangkap '+n+' bola', quests:n=>'Selesaikan tugas hari ini selama '+n+' hari', taps:n=>'Ketuk kristal '+n+' kali'},
+    buyAll:'Beli semua yang bisa', rebirthKeeps:'Riset, urat bumi, kemajuan urat, kebun, gelar, dan hadiah musiman tetap ada.',
+    howto16:['Kebun, urat bumi, dan gelar','Di urat ke-16, kebun kristal terbuka. Kebun tumbuh menurut kalender, lebih cepat jika digosok setiap hari. Kristal yang tumbuh dan ujung setiap lapisan memberi urat bumi, untuk peningkatan permanen di tab Inti. Hari bermain, ekspedisi, dan lainnya memberi gelar; satu bisa ditampilkan di atas layar.'],
+  },
+  };
+  for(const k in T16b) Object.assign(T[k], T16b[k]);
+
   /* any line a language does not have yet is shown in English */
   for(const k in T) for(const key in T.en) if(!(key in T[k])) T[k][key] = T.en[key];
   let langId = 'ja';
@@ -3582,9 +4047,124 @@
     {at:3e11,   hue:52,  sat:90, light:74, depth:48000},
     {at:8e12,   hue:291, sat:42, light:40, depth:64000},
     {at:2e14,   hue:14,  sat:86, light:70, depth:82000},
-    {at:6e15,   hue:-1,  sat:22, light:92, depth:104000}
+    {at:6e15,   hue:-1,  sat:22, light:92, depth:104000},
+    /* 1.6: seams 13 to 100. From here a rebirth is not needed; after each
+       new seam the rock settles for 2 days before the next one opens.
+       Spaced so that playing an hour a day reaches the 100th (Earthheart)
+       in about nine months, five hours a day in about six (held there by
+       the 2-day wait) and two or three times a week in about two years.
+       The 100th lies at the centre of the Earth, 6,371 km down. */
+    {at:3.56e+16, hue:150, sat:55, light:52, depth:109000},
+    {at:1.17e+17, hue:20, sat:45, light:60, depth:114200},
+    {at:1.542e+17, hue:350, sat:65, light:45, depth:119700},
+    {at:2.774e+17, hue:80, sat:65, light:58, depth:125400},
+    {at:6.4e+17, hue:210, sat:35, light:82, depth:131400},
+    {at:1.419e+18, hue:25, sat:80, light:62, depth:137700},
+    {at:2.681e+18, hue:155, sat:70, light:42, depth:144300},
+    {at:3.742e+18, hue:225, sat:70, light:48, depth:151200},
+    {at:3.884e+18, hue:8, sat:55, light:45, depth:158400},
+    {at:4.589e+18, hue:330, sat:55, light:60, depth:166000},
+    {at:6.119e+18, hue:215, sat:65, light:60, depth:174000},
+    {at:8.742e+18, hue:200, sat:60, light:75, depth:182300},
+    {at:1.219e+19, hue:228, sat:75, light:45, depth:191000},
+    {at:1.741e+19, hue:5, sat:80, light:50, depth:200200},
+    {at:2.351e+19, hue:48, sat:70, light:58, depth:209700},
+    {at:3.082e+19, hue:40, sat:20, light:85, depth:219800},
+    {at:3.913e+19, hue:180, sat:25, light:85, depth:230300},
+    {at:5.046e+19, hue:95, sat:45, light:70, depth:241300},
+    {at:6.326e+19, hue:172, sat:50, light:62, depth:252900},
+    {at:7.765e+19, hue:38, sat:85, light:55, depth:265000},
+    {at:9.398e+19, hue:340, sat:70, light:58, depth:277700},
+    {at:1.116e+20, hue:15, sat:50, light:50, depth:291000},
+    {at:1.305e+20, hue:200, sat:25, light:90, depth:304900},
+    {at:1.329e+20, hue:190, sat:40, light:80, depth:319500},
+    {at:1.343e+20, hue:290, sat:25, light:82, depth:334800},
+    {at:1.378e+20, hue:210, sat:12, light:80, depth:350800},
+    {at:1.437e+20, hue:215, sat:15, light:88, depth:367600},
+    {at:1.525e+20, hue:210, sat:55, light:62, depth:385200},
+    {at:1.632e+20, hue:165, sat:40, light:72, depth:403600},
+    {at:1.788e+20, hue:230, sat:15, light:50, depth:423000},
+    {at:1.969e+20, hue:52, sat:90, light:62, depth:443200},
+    {at:2.182e+20, hue:195, sat:45, light:68, depth:464400},
+    {at:2.421e+20, hue:42, sat:90, light:65, depth:486700},
+    {at:2.682e+20, hue:178, sat:55, light:52, depth:510000},
+    {at:3.003e+20, hue:190, sat:60, light:48, depth:534400},
+    {at:3.392e+20, hue:185, sat:30, light:85, depth:560000},
+    {at:3.8e+20, hue:8, sat:70, light:72, depth:586800},
+    {at:4.281e+20, hue:40, sat:55, light:72, depth:614800},
+    {at:4.784e+20, hue:185, sat:55, light:75, depth:644300},
+    {at:5.293e+20, hue:130, sat:50, light:40, depth:675100},
+    {at:5.861e+20, hue:28, sat:45, light:45, depth:707400},
+    {at:6.441e+20, hue:30, sat:35, light:38, depth:741300},
+    {at:7.077e+20, hue:25, sat:10, light:55, depth:776800},
+    {at:7.721e+20, hue:12, sat:90, light:52, depth:814000},
+    {at:8.371e+20, hue:220, sat:10, light:92, depth:853000},
+    {at:9.026e+20, hue:40, sat:85, light:70, depth:893800},
+    {at:9.705e+20, hue:250, sat:20, light:35, depth:936600},
+    {at:1.041e+21, hue:200, sat:10, light:85, depth:981400},
+    {at:1.111e+21, hue:255, sat:35, light:65, depth:1028400},
+    {at:1.182e+21, hue:290, sat:55, light:70, depth:1077600},
+    {at:1.268e+21, hue:35, sat:40, light:72, depth:1129200},
+    {at:1.391e+21, hue:30, sat:30, light:60, depth:1183300},
+    {at:1.518e+21, hue:35, sat:25, light:52, depth:1239900},
+    {at:1.645e+21, hue:48, sat:40, light:75, depth:1299300},
+    {at:1.773e+21, hue:320, sat:35, light:85, depth:1361500},
+    {at:1.906e+21, hue:25, sat:85, light:62, depth:1426700},
+    {at:2.046e+21, hue:215, sat:30, light:85, depth:1495000},
+    {at:2.188e+21, hue:240, sat:35, light:80, depth:1566500},
+    {at:2.332e+21, hue:205, sat:60, light:78, depth:1641500},
+    {at:2.485e+21, hue:185, sat:60, light:75, depth:1720100},
+    {at:2.639e+21, hue:270, sat:30, light:85, depth:1802500},
+    {at:2.793e+21, hue:145, sat:70, light:62, depth:1888800},
+    {at:2.949e+21, hue:45, sat:80, light:40, depth:1979200},
+    {at:3.105e+21, hue:300, sat:55, light:62, depth:2073900},
+    {at:3.266e+21, hue:235, sat:45, light:72, depth:2173200},
+    {at:3.43e+21, hue:210, sat:40, light:70, depth:2277300},
+    {at:3.595e+21, hue:200, sat:75, light:52, depth:2386300},
+    {at:3.76e+21, hue:8, sat:85, light:55, depth:2500500},
+    {at:3.931e+21, hue:210, sat:8, light:92, depth:2620200},
+    {at:4.147e+21, hue:220, sat:25, light:35, depth:2745700},
+    {at:4.363e+21, hue:48, sat:90, light:58, depth:2877100},
+    {at:4.611e+21, hue:30, sat:70, light:62, depth:3014900},
+    {at:4.867e+21, hue:340, sat:80, light:62, depth:3159200},
+    {at:5.124e+21, hue:160, sat:40, light:52, depth:3310400},
+    {at:5.387e+21, hue:185, sat:55, light:58, depth:3468900},
+    {at:5.676e+21, hue:170, sat:45, light:78, depth:3635000},
+    {at:5.967e+21, hue:345, sat:55, light:82, depth:3809000},
+    {at:6.263e+21, hue:15, sat:90, light:50, depth:3991300},
+    {at:6.561e+21, hue:260, sat:25, light:45, depth:4182400},
+    {at:6.859e+21, hue:210, sat:10, light:62, depth:4382700},
+    {at:7.16e+21, hue:210, sat:5, light:96, depth:4592500},
+    {at:7.474e+21, hue:50, sat:60, light:88, depth:4812300},
+    {at:7.8e+21, hue:275, sat:45, light:60, depth:5042700},
+    {at:8.115e+21, hue:-1, sat:70, light:68, depth:5284100},
+    {at:8.136e+21, hue:190, sat:30, light:85, depth:5537100},
+    {at:8.142e+21, hue:20, sat:95, light:58, depth:5802200},
+    {at:8.155e+21, hue:290, sat:60, light:58, depth:6079900},
+    {at:8.176e+21, hue:30, sat:100, light:60, depth:6371000}
   ];
   const BASE_SEAMS = 7;   // how many are open on the first run
+  /* 1.6 — seams past the first twelve, and the strata below the 100th */
+  const OLD_SEAMS = 12;                 // opened by rebirth, as before
+  const SEAMS = 100;                    // per stratum
+  const GATE_MS = 48*3600e3;            // the rock settles: 2 days per seam in stratum 1
+  const GATE_LATER_MS = 48*3600e3;      // the strata after it too (decided 27 Nov: keep it slow)
+  const LEY_PER_STRATUM = 10;
+  /* the all-time total that reaches seam i (0-based, any stratum). Below
+     the first stratum the total keeps the same gentle curve, spaced for
+     the 2-day wait (about 200 days a stratum for anyone), and still far
+     below 10^300 after many years. */
+  function seamAt(i){
+    if(i < SEAMS) return STAGES[i].at;
+    const st = Math.floor(i/SEAMS), v = i % SEAMS;
+    const day = 270 + 200*(st-1) + 2*(v+1);
+    return Math.min(MAXN, 8.176e21 * Math.pow(day/270, 2.45));
+  }
+  const seamDef = i => STAGES[i % SEAMS];
+  const stratumOf = i => Math.floor(i/SEAMS) + 1;
+  const seamName = i => i < SEAMS ? L.stages[i] : L.stratumSeam(stratumOf(i), L.stages[i % SEAMS]);
+  /* the next seam, with its stratum only when it starts a new one */
+  const nextName = i => stratumOf(i+1) !== stratumOf(i) ? seamName(i+1) : L.stages[(i+1) % SEAMS];
   const TAPS = [
     {id:'pick',  base:30,   grow:1.32, accent:'var(--cyan)', glyph:'pick'},
     {id:'glove', base:9000, grow:1.5,  accent:'var(--cyan)', glyph:'glove', need:6000}
@@ -3618,6 +4198,20 @@
                 "winter-2026"; n collected, today collected on day, tier
                 rewards given); seaOwn is kept for good */
              sea:{key:'', n:0, day:'', today:0, tier:0}, seaOwn:{skins:[], deco:[]},
+             /* 1.6 — reach: the deepest seam past the 12th you have entered
+                (i, 0-based; -1 = none yet) and when (at), for the 2-day wait.
+                tailLeft: seconds of tailwind left. ley: ley points. */
+             reach:{i:-1, at:0}, tailLeft:0, ley:0, leyStrata:0,
+             /* 1.6 part 2 — ly: ley upgrades (levels). garden: open (0/1),
+                g growth of each plot, day the last day counted, pol / vid the
+                day polished (by hand / with a video), grown crystals so far.
+                dayN days played, dayLast the last of them, expN expedition
+                teams back, questN days all requests were done. title: the
+                one shown (-1 = none); tGot: titles already announced
+                (null = fill in silently, as after an update or a load) */
+             ly:{flow:0, core:0, map:0, prep:0, plot:0},
+             garden:{open:0, g:[0], day:0, pol:0, vid:0, grown:0},
+             dayN:0, dayLast:0, expN:0, questN:0, title:-1, tGot:null,
              t:Date.now()};
   GENS.forEach(g => S.gens[g.id] = 0);
   const SAVE_KEY = 'crystal-cave-v1';
@@ -3660,7 +4254,22 @@
     const rs = (d.rs && typeof d.rs === 'object') ? d.rs : {};
     S.rs = {moss:int(rs.moss,0,1), echo:int(rs.echo,0,1), team:int(rs.team,0,2),
             fast:int(rs.fast,0,1), qual:int(rs.qual,0,10000)};
-    S.seamMax = (d.seamMax === undefined || d.seamMax === null) ? -1 : int(d.seamMax, -1, STAGES.length-1);
+    S.seamMax = (d.seamMax === undefined || d.seamMax === null) ? -1 : int(d.seamMax, -1, 1e6);
+    const re = (d.reach && typeof d.reach === 'object') ? d.reach : {};
+    S.reach = {i:int(re.i, -1, 1e6), at:Math.max(0, +re.at || 0)};
+    if(S.reach.i < OLD_SEAMS) S.reach.i = -1;
+    S.tailLeft = Math.max(0, Math.min(7200, +d.tailLeft || 0));
+    S.ley = int(d.ley, 0, 1e9); S.leyStrata = int(d.leyStrata, 0, 1e6);
+    const ly = (d.ly && typeof d.ly === 'object') ? d.ly : {};
+    S.ly = {}; LEY.forEach(x => S.ly[x.id] = int(ly[x.id], 0, x.max));
+    const ga = (d.garden && typeof d.garden === 'object') ? d.garden : {};
+    S.garden = {open:ga.open ? 1 : 0, g:(Array.isArray(ga.g) ? ga.g : [0]).slice(0,3).map(v => int(v, 0, 1e6)),
+                day:int(ga.day, 0, 1e7), pol:int(ga.pol, 0, 1e7), vid:int(ga.vid, 0, 1e7), grown:int(ga.grown, 0, 1e7)};
+    if(!S.garden.g.length) S.garden.g = [0];
+    S.dayN = int(d.dayN, 0, 1e6); S.dayLast = int(d.dayLast, 0, 1e7);
+    S.expN = int(d.expN, 0, 1e9); S.questN = int(d.questN, 0, 1e6);
+    S.title = int(d.title === undefined ? -1 : d.title, -1, TITLE_DEFS.length-1);
+    S.tGot = Array.isArray(d.tGot) ? d.tGot.filter(i => i >= 0 && i < TITLE_DEFS.length) : null;
     S.exp = Array.isArray(d.exp) ? d.exp.slice(0,3).map(v => Math.max(0, +v || 0)) : [0];
     S.expBack = int(d.expBack, 0, 3);
     const q = (d.quest && typeof d.quest === 'object') ? d.quest : {};
@@ -3709,40 +4318,92 @@
 
   /* 1.4: "Crystal quality" research, +5% per level, on everything */
   const qualMult = () => 1 + 0.05*((S.rs && S.rs.qual) || 0);
-  function baseRate(){ let r=0; for(const g of GENS) r += genOutput(g); return Math.min(MAXN, r*coreMult()*qualMult()); }
-  const rate = () => Math.min(MAXN, baseRate()*boostMult());   // 1.4.1: never infinite
+  /* 1.6 ley upgrades. They are kept through every rebirth */
+  const LEY = [
+    {id:'flow', glyph:'ley',   max:20, cost:lv => lv+1},        // income +10% a level
+    {id:'core', glyph:'core',  max:10, cost:lv => 2*(lv+1)},    // cores from a rebirth +5%
+    {id:'map',  glyph:'map',   max:4,  cost:lv => 3+lv},        // expeditions 5% sooner
+    {id:'prep', glyph:'drill', max:3,  cost:lv => 5*(lv+1)},    // 10 of a building after a rebirth
+    {id:'plot', glyph:'gem',   max:2,  cost:lv => 10*(lv+1)}    // one more garden plot
+  ];
+  const lyLv = id => (S.ly && S.ly[id]) || 0;
+  const leyMult = () => 1 + 0.1*lyLv('flow');
+  const leyCoreMult = () => 1 + 0.05*lyLv('core');
+  function baseRate(){ let r=0; for(const g of GENS) r += genOutput(g); return Math.min(MAXN, r*coreMult()*qualMult()*leyMult()); }
+  /* 1.6: tailwind, x2 while it lasts (counted only while you play) */
+  const tailMult = () => (S.tailLeft > 0 && !S.paused) ? 2 : 1;
+  const rate = () => Math.min(MAXN, baseRate()*boostMult()*tailMult());   // 1.4.1: never infinite
   function tapPower(){
-    let p = (1 + S.taps.pick)*coreMult()*qualMult();
+    let p = (1 + S.taps.pick)*coreMult()*qualMult()*leyMult();
     if(S.taps.glove > 0) p += baseRate()*0.03*S.taps.glove;
-    return Math.min(MAXN, p*boostMult());
+    return Math.min(MAXN, p*boostMult()*tailMult());
   }
-  const seamsOpen = () => Math.min(STAGES.length, BASE_SEAMS + (S.loops||0));
-  function stageIndex(){
+  const seamsOpen = () => Math.min(OLD_SEAMS, BASE_SEAMS + (S.loops||0));
+  /* the seam among the first twelve, as before */
+  function oldIndex(){
     let i = 0, u = seamsOpen();
     for(let k=0;k<u;k++) if(S.grand>=STAGES[k].at) i=k;
     return i;
   }
+  /* past the twelfth the seam is the one you have entered (S.reach),
+     which advanceDeep moves on as crystals and the 2-day wait allow */
+  function stageIndex(){
+    const i = oldIndex();
+    return (i === OLD_SEAMS-1 && S.reach.i >= OLD_SEAMS) ? S.reach.i : i;
+  }
+  const gateOf = i => i < SEAMS ? GATE_MS : GATE_LATER_MS;   // the wait after entering seam i
+  function advanceDeep(now){
+    if(seamsOpen() < OLD_SEAMS || S.grand < STAGES[OLD_SEAMS-1].at) return false;
+    let moved = false;
+    for(let n = 0; n < 1000; n++){
+      const r = S.reach.i, nx = r < OLD_SEAMS ? OLD_SEAMS : r+1;
+      if(S.grand < seamAt(nx)) break;
+      let at = now;
+      if(r >= OLD_SEAMS){
+        const open = S.reach.at + gateOf(r);
+        if(now < open) break;
+        /* counted from when it opened, so a long absence is not lost */
+        at = open;
+      }
+      S.reach = {i:nx, at};
+      moved = true;
+    }
+    return moved;
+  }
+  /* ms left before the next seam may be entered (0 = not waiting) */
+  function deepWait(now){
+    const r = S.reach.i;
+    if(r < OLD_SEAMS || S.grand < seamAt(r+1)) return 0;
+    return Math.max(0, S.reach.at + gateOf(r) - now);
+  }
   /* true when you are standing at the deepest seam you have opened,
-     and there is still a sealed one below it */
-  const atSeal = () => stageIndex() === seamsOpen()-1 && seamsOpen() < STAGES.length;
+     and there is still a sealed one below it (seams 8 to 12) */
+  const atSeal = () => oldIndex() === seamsOpen()-1 && seamsOpen() < OLD_SEAMS;
   function stageProgress(){
-    const i = stageIndex();
-    if(i >= STAGES.length-1) return 1;
-    return Math.max(0, Math.min(1, (S.grand-STAGES[i].at)/(STAGES[i+1].at-STAGES[i].at)));
+    const i = stageIndex(), a = seamAt(i), b = seamAt(i+1);
+    return Math.max(0, Math.min(1, (S.grand-a)/(b-a)));
+  }
+  /* 1.6: the same as before up to 10^10 all-time; past that the cores grow
+     more gently, so that numbers no longer run away (they used to reach
+     "infinity" in a few weeks). Cores you already have are kept. */
+  function coreTarget(g){
+    if(g < 1e6) return 0;
+    if(g <= 1e10) return Math.floor(Math.sqrt(g/1e6)*8);
+    return Math.floor(800 * Math.pow(Math.log10(g/1e10) + 1, 1.5));
   }
   function coresOnReset(){
     if(S.grand < 1e6) return 0;
-    const base = Math.max(0, Math.floor(Math.sqrt(S.grand/1e6)*8) - S.cores);
-    return Math.floor(base * (1 + (S.coreBonus||0)));
+    const base = Math.max(0, coreTarget(S.grand) - S.cores);
+    return Math.floor(base * (1 + (S.coreBonus||0)) * leyCoreMult());
   }
   /* Depth tracks the seams while there are seams left. Past the last one it
      keeps creeping down forever — 4,000m for every tenfold increase in the
      all-time total — so there is no ceiling to run into. */
+  /* each stratum goes down to the centre again: 6,371 km at the 100th */
   function depthNow(){
-    const i = stageIndex(), st = STAGES[i], nx = STAGES[i+1];
-    if(nx) return Math.round(st.depth + stageProgress()*(nx.depth-st.depth));
-    const over = Math.max(1, S.grand / st.at);
-    return Math.round(st.depth + Math.log10(over)*4000);
+    const i = stageIndex(), v = i % SEAMS, st = STAGES[v], nx = STAGES[v+1];
+    if(!nx) return st.depth;
+    return Math.round(st.depth + stageProgress()*(nx.depth-st.depth));
   }
   const loc = () => langDef().locale;
   const num = n => Math.floor(n).toLocaleString(loc());
@@ -3861,9 +4522,10 @@
 
   let pulse=0, tick=0, orb=null, orbTimer = ORB_FIRST;
 
+  /* each stratum turns the whole palette, so the same seams look new */
   const stageColor = (i,t) => {
-    const st = STAGES[i];
-    return {h: st.hue<0 ? (t*40)%360 : st.hue, s: st.sat, l: st.light};
+    const st = seamDef(i), turn = 37*(stratumOf(i)-1);
+    return {h: st.hue<0 ? (t*40)%360 : (st.hue + turn) % 360, s: st.sat, l: st.light};
   };
   const shardL = l => skin.dark ? l : Math.max(24, l-34);
 
@@ -4089,7 +4751,10 @@
     bolt:'<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
     spark:'<circle cx="12" cy="12" r="3.4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',
     core:'<circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8.5"/>',
-    flag:'<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>'
+    flag:'<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
+    ley:'<path d="M3 8c3-3 6 3 9 0s6 3 9 0"/><path d="M3 14c3-3 6 3 9 0s6 3 9 0"/><path d="M3 20c3-3 6 3 9 0s6 3 9 0"/>',
+    map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    gem:'<path d="M12 3l6 6-6 12-6-12z"/><path d="M6 9h12"/>'
   };
   const icon = (k,c) => '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="'+c+
     '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(G[k]||'')+'</svg>';
@@ -4100,7 +4765,8 @@
 
   const listMine = $('listMine'), listCore = $('listCore'),
         listBonus = $('listBonus'), listHowto = $('listHowto'), listMenu = $('listMenu');
-  let rows = {}, rwRows = {}, resRows = {}, expRow = null;
+  let rows = {}, rwRows = {}, resRows = {}, leyRows = {}, expRow = null;
+  let gardenKey = '', titleKey = '';
   let currentTab = 'mine';
 
   function makeRow(def, kind, name, desc){
@@ -4156,6 +4822,14 @@
                 state:b.querySelector('[data-state]'), key:''};
       listMine.appendChild(b);
     }
+    /* 1.6: buy everything you can, the cheapest first */
+    {
+      const b = document.createElement('button');
+      b.className = 'qty buyall'; b.id = 'btnBuyAll';
+      b.textContent = L.buyAll;
+      b.addEventListener('click', buyAll);
+      qty.appendChild(b);
+    }
     listMine.appendChild(qty);
 
     /* the Bonus tab: the daily gift calendar on top (always, also on the
@@ -4171,6 +4845,14 @@
     qc.className = 'card'; qc.id = 'questCard';
     listBonus.appendChild(qc);
     questKey = '';
+    const gc = document.createElement('div');
+    gc.className = 'card'; gc.id = 'gardenCard'; gc.hidden = true;
+    gc.addEventListener('click', e => {
+      const t = e.target.closest('[data-g]'); if(!t || t.disabled) return;
+      if(t.dataset.g === 'polish') polish(); else polishVideo(t);
+    });
+    listBonus.appendChild(gc);
+    gardenKey = '';
     const ec = document.createElement('div');
     ec.className = 'card'; ec.id = 'seaCard';
     listBonus.appendChild(ec);
@@ -4205,6 +4887,7 @@
     listCore.innerHTML =
       '<div class="card">'+
         '<h3>'+L.rebirthTitle+'</h3><p>'+L.rebirthBody+'</p>'+
+        '<p class="quiet">'+L.rebirthKeeps+'</p>'+
         '<div class="stat-row"><span>'+L.haveCores+'</span><span id="st-cores">0</span></div>'+
         '<div class="stat-row"><span>'+L.curMult+'</span><span id="st-mult">×1.00</span></div>'+
         '<div class="stat-row"><span>'+L.gainCores+'</span><span id="st-gain">0</span></div>'+
@@ -4217,6 +4900,12 @@
         '<p class="quiet" style="margin-top:10px">'+L.resHow+'</p>'+
       '</div>'+
       '<div class="res-list" id="resList"></div>'+
+      /* 1.6: ley */
+      '<div id="leyWrap" hidden><div class="card" style="margin-bottom:7px">'+
+        '<h3>'+L.leyTitle+'</h3><p>'+L.leyLead+'</p>'+
+        '<div class="stat-row"><span>'+L.leyHave+'</span><span id="st-ley">0</span></div>'+
+        '<p class="quiet" id="leyLock" style="margin-top:10px" hidden></p>'+
+      '</div><div class="res-list" id="leyList"></div></div>'+
       '<div class="card">'+
         '<h3>'+L.recordsTitle+'</h3>'+
         '<div class="stat-row"><span>'+L.recRun+'</span><span id="st-total">0</span></div>'+
@@ -4244,15 +4933,32 @@
         desc:b.querySelector('[data-desc]'), state:b.querySelector('[data-state]')};
       rl.appendChild(b);
     });
+    leyRows = {};
+    const ll = $('leyList');
+    LEY.forEach(def => {
+      const b = document.createElement('button');
+      b.className = 'item';
+      b.style.setProperty('--accent', '#F2C673');
+      b.innerHTML =
+        '<span class="glyph">'+icon(def.glyph,'#F2C673')+'</span>'+
+        '<span class="item-mid"><span class="item-name">'+L.ley[def.id][0]+'<b data-own></b></span>'+
+        '<span class="item-desc">'+L.ley[def.id][1]+'</span></span>'+
+        '<span class="item-right"><span class="price" data-state></span></span>';
+      b.addEventListener('click', () => leyBuy(def));
+      leyRows[def.id] = {el:b, def, own:b.querySelector('[data-own]'), state:b.querySelector('[data-state]')};
+      ll.appendChild(b);
+    });
 
     /* One of these lines has to name how many seams there are, and a number
        typed into five translations drifts the moment the game changes — it
        already had, saying seven when the records panel said 7 / 12. A line
        may be a function instead, and is handed the real counts. */
-    const howto = L.howto.slice(0,5).map(r => [r[0], typeof r[1] === 'function' ? r[1](BASE_SEAMS, STAGES.length) : r[1]])
+    const howto = L.howto.slice(0,5).map((r,k) => [r[0], k === 2 && L.howto2 ? L.howto2(BASE_SEAMS) : typeof r[1] === 'function' ? r[1](BASE_SEAMS, OLD_SEAMS) : r[1]])
+      .concat([L.howtoDeep])
       .concat((L.howtoNew||[]).map(r => [r[0], typeof r[1] === 'function' ? r[1](L.stages[EXP_STAGE]) : r[1]]))
       .concat([L.howtoSea])
-      .concat(L.howto.slice(5).map(r => [r[0], typeof r[1] === 'function' ? r[1](BASE_SEAMS, STAGES.length) : r[1]]));
+      .concat(L.howto16 ? [L.howto16] : [])
+      .concat(L.howto.slice(5).map(r => [r[0], typeof r[1] === 'function' ? r[1](BASE_SEAMS, OLD_SEAMS) : r[1]]));
     const rules = howto.map((r,i) =>
       '<li><span class="rn">'+(i+1)+'</span><span><span class="rt">'+r[0]+'</span><span class="rb">'+r[1]+
       '</span></span></li>'
@@ -4292,6 +4998,12 @@
         '</div>'+
         '<p class="quiet" style="margin-top:10px">'+L.bugEnvNote+'</p>'+
         '<div class="envbox" id="bugEnv"></div>'+
+      '</div>'+
+      /* 1.6: titles */
+      '<div class="card" id="titleCard">'+
+        '<h3>'+L.titlesTitle+'</h3><p>'+L.titlesLead+'</p>'+
+        '<div class="opt-grid" id="titleGrid"></div>'+
+        '<details class="tl-all"><summary id="titleSum"></summary><div id="titleList"></div></details>'+
       '</div>'+
       '<div class="card">'+
         '<h3>'+L.pauseSecTitle+'</h3><p>'+L.pauseSecBody+'</p>'+
@@ -4351,6 +5063,11 @@
     listMenu.querySelectorAll('[data-fs]').forEach(b =>
       b.addEventListener('click', () => applyFs(+b.dataset.fs)));
     fillSkins();
+    titleKey = ''; titleListKey = '';
+    $('titleGrid').addEventListener('click', e => {
+      const t = e.target.closest('[data-title]'); if(!t) return;
+      S.title = +t.dataset.title; save(); titleKey = ''; refresh();
+    });
     $('btnPause2').addEventListener('click', () => setPaused(!S.paused));
     $('btnGuide').addEventListener('click', showWelcome);
     listMenu.querySelectorAll('[data-ads]').forEach(b =>
@@ -4483,8 +5200,19 @@
 
   /* ---- welcome back ---- */
   const BACK_CARD = 30*60;          // seconds away before the card is offered
+  /* 1.6: back after a day or more: 15 minutes of tailwind per day away,
+     up to 2 hours. It runs down only while you play. */
+  function grantTail(away){
+    const days = Math.floor(away / 86400);
+    if(days < 1) return;
+    const before = S.tailLeft;
+    S.tailLeft = Math.min(7200, S.tailLeft + 900*days);
+    const got = Math.round((S.tailLeft - before) / 60);
+    if(got > 0) queueCard(() => { showBig(L.tailTitle, L.tailTitle, L.tailSub(got), '#7FE6E0'); setTimeout(nextCard, 400); });
+  }
   function creditAway(away){
     if(S.paused) return;
+    grantTail(away);
     away = Math.min(away, 8*3600);
     const r = baseRate();
     if(!(away > 60 && r > 0)) return;
@@ -4707,7 +5435,7 @@
     while(S.exp.length < maxTeams()) S.exp.push(0);
     if(S.exp.length > maxTeams()) S.exp.length = maxTeams();
   }
-  const expMs = () => EXP_MIN*60000*(resLevel('fast') ? EXP_FAST : 1);
+  const expMs = () => EXP_MIN*60000*(resLevel('fast') ? EXP_FAST : 1)*(1 - 0.05*lyLv('map'));
   const expBackN = () => S.exp.filter(t => t > 0 && t <= Date.now()).length;
   const expHomeN = () => S.exp.filter(t => !t).length;
   function expSecondsLeft(){
@@ -4747,7 +5475,7 @@
     pay = pay * n / want;
     const got = pay * (doubled ? 2 : 1);
     addCrystals(got);
-    S.expBack += n;
+    S.expBack += n; S.expN = (S.expN||0) + n;
     const pts = Math.floor(S.expBack / EXP_PER_RP);
     S.expBack %= EXP_PER_RP;
     S.rp += pts;
@@ -4802,7 +5530,7 @@
     q.p[id] = Math.min(QUEST_GOAL[id], (q.p[id] || 0) + n);
     if(q.ids.every(x => (q.p[x] || 0) >= QUEST_GOAL[x])){
       q.done = true;
-      S.rp += 1;
+      S.rp += 1; S.questN = (S.questN||0) + 1;
       const sg = seaAdd('quest');
       save();
       /* after whatever message is on screen now */
@@ -5078,6 +5806,238 @@
     return g > 0 ? '<p>'+L.seaCard(L.sea[s.def.id][1], g)+'</p>' : '';
   }
 
+
+  /* ================================================================
+     1.6 — crystal garden, ley, titles, buy-all
+     ================================================================ */
+  /* a day number on the player's own calendar */
+  const dayIdx = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/864e5); };
+  /* a queue for messages that must not cover one another */
+  const noteQ = []; let noteTimer = 0;
+  function note(kicker, title, sub, color){ noteQ.push([kicker, title, sub, color]); noteFlush(); }
+  function noteFlush(){
+    if(noteTimer || !noteQ.length) return;
+    noteTimer = setTimeout(function go(){
+      if(bigpop.classList.contains('show') || card){ noteTimer = setTimeout(go, 700); return; }
+      noteTimer = 0;
+      const m = noteQ.shift();
+      if(m){ Native.haptic('orb'); showBig(m[0], m[1], m[2], m[3]); }
+      if(noteQ.length) noteFlush();
+    }, 500);
+  }
+
+  /* ---- crystal garden ----
+     Opens at the 16th seam. Every plot grows 1 for each calendar day (the
+     day it opens counts), and 1 more on a day it is polished — 5 days
+     with a polish every day, 10 without. A video gives one more polish a
+     day. Each crystal grown gives 1 ley, and every 10th 3 more. */
+  const GARDEN_AT = 15, GARDEN_FULL = 10;
+  const plotsN = () => 1 + lyLv('plot');
+  function gardenHarvest(){
+    const gd = S.garden; let got = 0, n = 0;
+    gd.g = gd.g.map(v => { while(v >= GARDEN_FULL){ v -= GARDEN_FULL; gd.grown++; n++; got += 1 + (gd.grown % 10 === 0 ? 3 : 0); } return v; });
+    if(n){ S.ley += got; note(L.gardenTitle, L.gardenDoneTitle, L.gardenDoneSub(got), '#7FE6E0'); }
+    return n;
+  }
+  function gardenTick(si){
+    const gd = S.garden, t = dayIdx();
+    if(!gd.open){
+      if(si < GARDEN_AT) return;
+      gd.open = 1; gd.day = 0;
+      note(L.gardenTitle, L.gardenOpenTitle, L.gardenOpenSub, '#7FE6E0');
+    }
+    if(!gd.day) gd.day = t - 1;            // just opened: today counts
+    else if(gd.day > t + 1) gd.day = t;    // the clock went back: wait for tomorrow
+    while(gd.g.length < plotsN()) gd.g.push(gd.day >= t ? 1 : 0);
+    if(gd.g.length > plotsN()) gd.g.length = plotsN();
+    if(t > gd.day){
+      const n = Math.min(t - gd.day, 3650);
+      gd.day = t;
+      gd.g = gd.g.map(v => v + n);
+      gardenHarvest(); save();
+    }
+  }
+  const polishOK = () => S.garden.open && !S.paused && S.garden.pol !== dayIdx();
+  const polishVideoOK = () => S.garden.open && !S.paused && videoOK() && !Ads.busy &&
+    S.garden.pol === dayIdx() && S.garden.vid !== dayIdx();
+  function polishBy(){ S.garden.g = S.garden.g.map(v => v + 1); gardenHarvest(); save(); refresh(); }
+  function polish(){
+    if(!polishOK()) return;
+    S.garden.pol = dayIdx();
+    Native.haptic('buy');
+    polishBy();
+  }
+  function polishVideo(btn){
+    if(!polishVideoOK()) return;
+    if(btn) btn.disabled = true;
+    Ads.show('polish', () => { S.garden.vid = dayIdx(); polishBy(); }, () => { toast(L.rwFail); gardenKey = ''; refresh(); });
+  }
+  const gemSvg = k => { const st = STAGES[(k*7 + 12) % SEAMS], sat = st.hue < 0 ? 0 : st.sat;
+    return '<svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0L12 5 6 16 0 5z" fill="hsl('+
+      Math.max(0, st.hue)+','+sat+'%,'+Math.max(45, Math.min(82, st.light))+'%)" stroke="rgba(0,0,0,.25)" stroke-width=".6"/></svg>'; };
+  function refreshGardenCard(si){
+    const el = $('gardenCard'); if(!el) return;
+    const gd = S.garden, show = gd.open || si >= OLD_SEAMS-1;
+    el.hidden = !show;
+    if(!show) return;
+    const pOK = polishOK(), vOK = polishVideoOK(), vShow = videoOK() && gd.open && gd.pol === dayIdx() && gd.vid !== dayIdx();
+    const key = [langId, gd.open, gd.g.join(), gd.grown, pOK, vOK, vShow, S.paused].join('|');
+    if(key === gardenKey) return;
+    gardenKey = key;
+    let h = '<h3>'+L.gardenTitle+'</h3>';
+    if(!gd.open){ el.innerHTML = h + '<p>'+L.gardenLead+'</p><p class="quiet">'+L.gardenLocked(L.stages[GARDEN_AT])+'</p>'; return; }
+    h += '<p>'+L.gardenLead+'</p>';
+    gd.g.forEach((v,i) => {
+      h += '<div class="gplot"><div class="gtop"><span>'+L.gardenPlot(i+1)+'</span><span>'+L.gardenGrow(v, GARDEN_FULL)+'</span></div>'+
+           '<div class="gbar" aria-hidden="true">'+Array.from({length:GARDEN_FULL}, (x,k) => '<i'+(k < v ? ' class="on"' : '')+'></i>').join('')+'</div></div>';
+    });
+    h += '<button class="big-btn" data-g="polish"'+(pOK ? '' : ' disabled')+'>'+(gd.pol === dayIdx() ? L.polishedToday : L.polishBtn)+'</button>';
+    if(vShow) h += '<div class="btn-row"><button class="mini" data-g="video"'+(vOK ? '' : ' disabled')+'>'+L.polishVideo+'</button></div>';
+    h += '<div class="stat-row" style="margin-top:10px"><span>'+L.gardenGrown(num(gd.grown))+'</span><span></span></div>';
+    const shown = Math.min(gd.grown, 60);
+    h += '<div class="shelf">'+Array.from({length:shown}, (x,k) => gemSvg(gd.grown - shown + k)).join('')+'</div>';
+    el.innerHTML = h;
+  }
+
+  /* ---- ley ---- */
+  const leyOpen = si => si >= GARDEN_AT;
+  const leyCost = def => def.cost(lyLv(def.id));
+  const canLey = def => leyOpen(stageIndex()) && !S.paused && lyLv(def.id) < def.max && S.ley >= leyCost(def);
+  function leyBuy(def){
+    if(!canLey(def)) return;
+    S.ley -= leyCost(def);
+    S.ly[def.id] = lyLv(def.id) + 1;
+    if(def.id === 'plot') gardenTick(stageIndex());
+    Native.haptic('buy');
+    save(); refresh();
+  }
+  function refreshLey(si){
+    const w = $('leyWrap'); if(!w) return;
+    w.hidden = !(si >= OLD_SEAMS-1 || S.ley > 0);
+    if(w.hidden) return;
+    const lk = $('leyLock'), open = leyOpen(si);
+    lk.hidden = open; if(!open) lk.textContent = L.leyLocked(L.stages[GARDEN_AT]);
+    const sl = $('st-ley'); if(sl) sl.textContent = num(S.ley);
+    for(const k in leyRows){
+      const r = leyRows[k], d = r.def, lv = lyLv(k), can = canLey(d);
+      r.el.disabled = !can;
+      r.el.classList.toggle('afford', can);
+      r.own.textContent = lv+' / '+d.max;
+      r.state.textContent = lv >= d.max ? L.leyMax : L.leyCost(leyCost(d));
+    }
+  }
+
+  /* ---- titles ----
+     42, in the order of the table. Each is worked out from the counters,
+     so nothing about them needs saving except which are already
+     announced and which one is shown. No rewards: they are for the look. */
+  const TITLE_DEFS = [].concat(
+    [12,23,34,45,56,67,78,89,100].map(n => ['seam', n]),
+    [3,5,10].map(n => ['stratum', n]),
+    [7,30,100,365,730].map(n => ['days', n]),
+    [1,10,50,100].map(n => ['rebirth', n]),
+    [10,100,500,1000].map(n => ['exp', n]),
+    [1,10,50,100].map(n => ['garden', n]),
+    ['winter','spring','summer','autumn'].map(id => ['season', id]),
+    [['seasonAll', 4]],
+    [100,1000,10000].map(n => ['orbs', n]),
+    [10,100,365].map(n => ['quests', n]),
+    [10000,100000].map(n => ['taps', n]));
+  /* [have, need] */
+  function titleVal(t, si){
+    const deco = (S.seaOwn && S.seaOwn.deco) || [];
+    switch(t[0]){
+      case 'seam': return [si+1, t[1]];
+      case 'stratum': return [stratumOf(si), t[1]];
+      case 'days': return [S.dayN||0, t[1]];
+      case 'rebirth': return [S.resets||0, t[1]];
+      case 'exp': return [S.expN||0, t[1]];
+      case 'garden': return [S.garden.grown||0, t[1]];
+      case 'season': return [deco.indexOf(t[1]) >= 0 ? 1 : 0, 1];
+      case 'seasonAll': return [deco.length, 4];
+      case 'orbs': return [S.events||0, t[1]];
+      case 'quests': return [S.questN||0, t[1]];
+      case 'taps': return [S.clicks||0, t[1]];
+    }
+    return [0, 1];
+  }
+  function titleCond(t){
+    const c = L.cond, n = t[1];
+    if(t[0] === 'seam') return c.seam(n, L.stages[n-1]);
+    if(t[0] === 'season') return c.season(L.sea[n][0]);
+    if(t[0] === 'seasonAll') return c.seasonAll;
+    return c[t[0]](typeof n === 'number' && n >= 1000 ? num(n) : n);
+  }
+  const titleHas = (t, si) => { const v = titleVal(t, si); return v[0] >= v[1]; };
+  function titleTick(si){
+    const got = [];
+    TITLE_DEFS.forEach((t,i) => { if(titleHas(t, si)) got.push(i); });
+    if(S.tGot === null){ S.tGot = got; return; }
+    const fresh = got.filter(i => S.tGot.indexOf(i) < 0);
+    if(!fresh.length) return;
+    fresh.forEach(i => { S.tGot.push(i); note(L.titleGot, L.titles[i], titleCond(TITLE_DEFS[i]), '#F2C673'); });
+    save();
+  }
+  function refreshTitles(si){
+    const tb = $('titleBadge');
+    const cur = S.title >= 0 && titleHas(TITLE_DEFS[S.title], si) ? S.title : -1;
+    const txt = cur >= 0 ? '✦ ' + L.titles[cur] : '';
+    if(tb.textContent !== txt){ tb.textContent = txt; tb.hidden = !txt; }
+    const grid = $('titleGrid'); if(!grid) return;
+    const have = TITLE_DEFS.map(t => titleHas(t, si));
+    const key = [langId, cur, have.join()].join('|');
+    const n = have.filter(x => x).length;
+    if(currentTab === 'menu'){
+      const lk = [langId, have.join(), TITLE_DEFS.map(t => titleVal(t, si)[0]).join()].join('|');
+      if(lk !== titleListKey){ titleListKey = lk; titleList(si, have); }
+    }
+    if(key === titleKey) return;
+    titleKey = key;
+    grid.innerHTML = '<button class="opt" data-title="-1" aria-pressed="'+(cur < 0)+'"><span class="tickbox"></span>'+L.titleNone+'</button>' +
+      TITLE_DEFS.map((t,i) => have[i] ? '<button class="opt" data-title="'+i+'" aria-pressed="'+(cur === i)+'"><span class="tickbox"></span>'+L.titles[i]+'</button>' : '').join('');
+    $('titleSum').textContent = L.titlesTitle + ' ' + n + ' / ' + TITLE_DEFS.length;
+  }
+  let titleListKey = '';
+  function titleList(si, have){
+    $('titleList').innerHTML = TITLE_DEFS.map((t,i) => {
+      const v = titleVal(t, si), ok = have[i];
+      const p = ok ? '✓' : (t[0] === 'season' ? '—' : num(Math.min(v[0], v[1]))+' / '+num(v[1]));
+      return '<div class="tl-row'+(ok ? ' got' : '')+'"><span class="tn"><b>'+L.titles[i]+'</b><span>'+titleCond(t)+'</span></span><span class="tp">'+p+'</span></div>';
+    }).join('');
+  }
+
+  /* ---- days played (any day the game is open, not only in a row) ---- */
+  function dayTick(){
+    const t = dayIdx();
+    if(S.dayLast !== t){ S.dayLast = t; S.dayN = (S.dayN||0) + 1; }
+  }
+
+  /* ---- buy all: the cheapest next copy, again and again ---- */
+  function buyAllList(){
+    return TAPS.map(d => [d, 'tap']).concat(GENS.map(d => [d, 'gen']))
+      .filter(x => !(x[0].need && S.grand < x[0].need && ownedOf(x[0], x[1]) === 0));
+  }
+  function buyAllCan(){
+    if(S.paused) return false;
+    return buyAllList().some(x => S.c >= costOf(x[0], ownedOf(x[0], x[1])));
+  }
+  function buyAll(){
+    if(S.paused) return;
+    const list = buyAllList();
+    let n = 0;
+    for(; n < 20000; n++){
+      let best = null, bc = Infinity;
+      for(const x of list){ const c = costOf(x[0], ownedOf(x[0], x[1])); if(c < bc){ bc = c; best = x; } }
+      if(!best || S.c < bc) break;
+      S.c -= bc;
+      if(best[1] === 'tap') S.taps[best[0].id]++; else S.gens[best[0].id]++;
+    }
+    if(!n) return;
+    questAdd('buy', n);
+    Native.haptic('buy');
+    refresh(); save();
+  }
+
   /* ---- rebirth, with the "Extra cores" video offered right before ---- */
   function useReward(id){
     S.adcd = S.adcd || {};
@@ -5091,8 +6051,9 @@
     if(gain <= 0 || S.paused || card || cardQ.length) return;
     const def = REWARDS.find(r => r.id === 'core');
     if(videoOK() && !(S.coreBonus > 0) && rewardReady(def)){
-      const base = Math.max(0, Math.floor(Math.sqrt(S.grand/1e6)*8) - S.cores);
-      const more = Math.floor(base * 1.25);
+      /* 1.6: the same curve as coresOnReset, so the offer is never wrong */
+      const base = Math.max(0, coreTarget(S.grand) - S.cores);
+      const more = Math.floor(base * 1.25 * leyCoreMult());
       if(more > gain){
         queueCard(() => openCard({
           kicker:L.rebirthKicker, title:L.rewards.core[0],
@@ -5223,6 +6184,7 @@
     TAPS.forEach(t => S.taps[t.id] = 0);
     GENS.forEach(g => S.gens[g.id] = 0);
     if(resLevel('moss')) S.gens.moss = 10;     // research: Moss seedlings
+    for(let k = 1; k <= lyLv('prep') && k < GENS.length; k++) S.gens[GENS[k].id] = 10;   // ley: ready to dig again
     S.rp += 1;                                 // every rebirth earns a point
     echoUntil = 0;
     save();
@@ -5309,9 +6271,17 @@
       .concat([S.rp, S.seamMax+1, resLevel('moss'), resLevel('echo'), resLevel('team'),
                resLevel('fast'), resLevel('qual'), S.expBack])
       /* 1.5: themes and keepsakes as bits, and the running event */
-      .concat([seaBits(), seaKeyNum(S.sea.key), S.sea.n, S.sea.tier]);
+      .concat([seaBits(), seaKeyNum(S.sea.key), S.sea.n, S.sea.tier])
+      /* 1.6: the seam past the 12th you have entered and when (in minutes),
+         ley, and the strata already paid for */
+      .concat([S.reach.i+1, Math.floor(S.reach.at/60000), S.ley, S.leyStrata||0])
+      /* 1.6 part 2: title, counters, garden, ley upgrades */
+      .concat([S.title+1, S.dayN||0, S.dayLast||0, S.expN||0, S.questN||0,
+               S.garden.open, S.garden.grown, S.garden.day, S.garden.pol, S.garden.vid,
+               S.garden.g[0]||0, S.garden.g[1]||0, S.garden.g[2]||0])
+      .concat(LEY.map(x => lyLv(x.id)));
     const body = v.map(B36).join('-');
-    return 'CC4-' + body + '-' + sumOf(body);
+    return 'CC6-' + body + '-' + sumOf(body);
   }
   const seaBits = () => SEASONS.reduce((b, z, i) =>
     b | (S.seaOwn.skins.indexOf(z.id) >= 0 ? 1 << i : 0) | (S.seaOwn.deco.indexOf(z.id) >= 0 ? 1 << (i+4) : 0), 0);
@@ -5321,11 +6291,11 @@
   const seaKeyStr = v => { const i = v % 10 - 1; return v > 0 && SEASONS[i] ? SEASONS[i].id+'-'+Math.floor(v/10) : ''; };
   function decode(str){
     const s = String(str||'').trim().replace(/\s+/g,'');
-    const ver = /^CC([1234])-/i.exec(s);
+    const ver = /^CC([123456])-/i.exec(s);
     if(ver){
-      const v2 = ver[1] !== '1', v3 = ver[1] >= '3', v4 = ver[1] === '4';
+      const v2 = ver[1] !== '1', v3 = ver[1] >= '3', v4 = ver[1] >= '4', v5 = ver[1] >= '5', v6 = ver[1] === '6';
       const p = s.split('-');
-      const values = 6 + GENS.length + (v2 ? 6 : 5) + (v3 ? 8 : 0) + (v4 ? 4 : 0);
+      const values = 6 + GENS.length + (v2 ? 6 : 5) + (v3 ? 8 : 0) + (v4 ? 4 : 0) + (v5 ? 4 : 0) + (v6 ? 13 + LEY.length : 0);
       if(p.length !== values + 2) return null;        // prefix + values + checksum
       const body = p.slice(1, -1).join('-');
       if(sumOf(body) !== p[p.length-1].toLowerCase()) return null;
@@ -5344,6 +6314,16 @@
         d.rp = n(x); d.seamMax = n(x+1) - 1;
         d.rs = {moss:n(x+2), echo:n(x+3), team:n(x+4), fast:n(x+5), qual:n(x+6)};
         d.expBack = n(x+7);
+      }
+      if(v5){
+        const x = tail + 18;
+        d.reach = {i:n(x)-1, at:n(x+1)*60000}; d.ley = n(x+2); d.leyStrata = n(x+3);
+      }
+      if(v6){
+        const x = tail + 22;
+        d.title = n(x)-1; d.dayN = n(x+1); d.dayLast = n(x+2); d.expN = n(x+3); d.questN = n(x+4);
+        d.garden = {open:n(x+5), grown:n(x+6), day:n(x+7), pol:n(x+8), vid:n(x+9), g:[n(x+10), n(x+11), n(x+12)]};
+        d.ly = {}; LEY.forEach((z,i) => d.ly[z.id] = n(x+13+i));
       }
       if(v4){
         const x = tail + 14, bits = n(x);
@@ -5391,7 +6371,10 @@
       /* codes from before 1.4 carry no research: keep this device's */
       if(!d.rs) Object.assign(keep, {rs:S.rs, rp:S.rp, seamMax:S.seamMax, expBack:S.expBack});
       const mySea = S.sea, myOwn = S.seaOwn;
+      const myDays = [S.dayN, S.dayLast];
       applyData(d); Object.assign(S, keep); normalizeTeams();
+      S.tGot = null;
+      if(myDays[0] > S.dayN){ S.dayN = myDays[0]; S.dayLast = myDays[1]; }
       SEASONS.forEach(z => {
         if(myOwn.skins.indexOf(z.id) >= 0 && S.seaOwn.skins.indexOf(z.id) < 0) S.seaOwn.skins.push(z.id);
         if(myOwn.deco.indexOf(z.id) >= 0 && S.seaOwn.deco.indexOf(z.id) < 0) S.seaOwn.deco.push(z.id);
@@ -5515,7 +6498,7 @@
       'lang ' + langId + ' / skin ' + skin.id + ' / text ' + FS[fsIndex],
       'screen ' + scr + ' @' + (window.devicePixelRatio||1) + 'x, window ' +
         window.innerWidth + '×' + window.innerHeight,
-      'depth ' + depthNow() + 'm, seam ' + (stageIndex()+1) + '/' + STAGES.length +
+      'depth ' + depthNow() + 'm, seam ' + (stageIndex()+1) + ' (stratum ' + stratumOf(stageIndex()) + '), wait ' + Math.round(deepWait(Date.now())/60000) + 'min, ley ' + S.ley +
         ', all time ' + Math.round(S.grand) + ', cores ' + S.cores +
         ', taps ' + S.clicks + ', rebirths ' + S.resets,
       'research ' + S.rp + ' pts, ' + ['moss','echo','team','fast','qual'].map(k => k+resLevel(k)).join(' ') +
@@ -5542,7 +6525,7 @@
      — and links on to the App Store for iPhone. */
   function shareUrl(){ return SITE_ROOT + (langId === 'ja' ? '' : 'en/'); }
   function shareString(){
-    return L.shareLines(num(depthNow()), L.stages[stageIndex()], fmt(S.grand), S.cores > 0 ? fmt(S.cores) : 0, fmtMult())
+    return L.shareLines(num(depthNow()), seamName(stageIndex()), fmt(S.grand), S.cores > 0 ? fmt(S.cores) : 0, fmtMult())
       + '\n' + shareUrl();
   }
   function refreshShare(){
@@ -5592,6 +6575,9 @@
     /* 毎秒 12 in Japanese, Chinese and Korean; 12 per sec elsewhere */
     let html = langDef().rateFirst ? L.perSec+' '+v : v+' '+L.perSec;
     if(S.cores) html += '<span class="sep">|</span>'+L.coreMult+' ×'+fmtMult();
+    if(S.tailLeft > 0 && !S.paused)
+      html += '<span class="sep">|</span><span class="boost">'+L.tailChip+' '+
+        (S.tailLeft > 60 ? L.rwWait(hms(S.tailLeft*1000)) : L.remain(Math.ceil(S.tailLeft)))+'</span>';
     if(b > 1){
       const ms = boostEnds() - Date.now();
       html += '<span class="sep">|</span><span class="boost">'+L.resonance+' ×'+b+' '+
@@ -5599,28 +6585,44 @@
     }
     $('rate').innerHTML = supWrap(html);
 
-    const si = stageIndex(), st = STAGES[si], col = stageColor(si,tick);
+    const now = Date.now();
+    advanceDeep(now);
+    const si = stageIndex(), col = stageColor(si,tick);
     $('badge').style.setProperty('--stage-color',
       'hsl('+Math.round(col.h)+','+col.s+'%,'+(skin.dark?Math.min(80,col.l):Math.max(28,col.l-34))+'%)');
-    $('stageName').textContent = L.stages[si];
+    /* the stratum goes on the depth line, so the name stays short */
+    $('stageName').textContent = L.stages[si % SEAMS];
     const prog = stageProgress();
     $('meterFill').style.width = (prog*100).toFixed(1)+'%';
     $('meter').setAttribute('aria-valuenow', Math.round(prog*100));
+    const wait = deepWait(now);
     $('meterLabel').textContent =
-      si >= STAGES.length-1 ? L.deepest
-      : si+1 >= seamsOpen() ? L.sealed
-      : L.nextIs(L.stages[si+1], fmt(STAGES[si+1].at));
-    $('depth').textContent = L.depth(num(depthNow()));
+      si < OLD_SEAMS-1 && si+1 >= seamsOpen() ? L.sealed
+      : wait > 0 ? L.nextWait(nextName(si), L.hm(Math.floor(wait/3600e3), Math.floor(wait/60000)%60))
+      : L.nextIs(nextName(si), fmt(seamAt(si+1)));
+    $('depth').textContent = (stratumOf(si) > 1 ? L.stratumN(stratumOf(si))+' · ' : '') + L.depth(num(depthNow()));
 
     checkSeams();
     /* a point earned without a seam message (after a rebirth or a load)
        is still paid, just not announced later by surprise */
     if(si === lastStage) rpFromSeam = 0;
+    /* 1.6: each new stratum (100th, 200th ... seam passed) gives ley */
+    const strata = stratumOf(si) - 1;
+    if(strata > (S.leyStrata || 0)){
+      const n = strata - (S.leyStrata || 0);
+      S.leyStrata = strata; S.ley += n*LEY_PER_STRATUM;
+      if(lastStage >= 0){
+        Native.haptic('rebirth');
+        showBig(L.quakeKicker, L.quakeTitle(stratumOf(si)), L.quakeSub(n*LEY_PER_STRATUM), '#F2C673');
+        lastStage = si; rpFromSeam = 0;
+      }
+      save();
+    }
     if(si !== lastStage){
       if(lastStage >= 0){
         Native.haptic('seam');
         const pts = rpFromSeam; rpFromSeam = 0;
-        showBig(L.newVeinKicker, L.stages[si], L.newVeinSub(num(depthNow())) + (pts ? '<br>' + L.rpGain(pts) : ''),
+        showBig(L.newVeinKicker, seamName(si), L.newVeinSub(num(depthNow())) + (pts ? '<br>' + L.rpGain(pts) : ''),
           'hsl('+Math.round(col.h)+','+col.s+'%,'+(skin.dark?Math.min(74,col.l):Math.max(30,col.l-30))+'%)');
       }
       lastStage = si;
@@ -5646,7 +6648,7 @@
         const into = owned % MS_STEP;
         row.bar.style.width = (owned === 0 ? 0 : (into/MS_STEP)*100)+'%';
         row.ms.textContent = L.msNext(MS_STEP - into);
-        row.yld.innerHTML = supWrap('+'+fmtRate((owned ? genOutput(d) : d.rate)*coreMult()*qualMult()*b)+L.perSecShort);
+        row.yld.innerHTML = supWrap('+'+fmtRate((owned ? genOutput(d) : d.rate)*coreMult()*qualMult()*leyMult()*b)+L.perSecShort);
       }else{
         row.yld.innerHTML = supWrap(d.id === 'pick'
           ? L.mine+' '+fmtRate(tapPower()) : L.pctOf(S.taps.glove+1));
@@ -5655,7 +6657,15 @@
 
     refreshVisitCard();
     refreshQuestCard();
+    dayTick();
+    gardenTick(si);
+    refreshGardenCard(si);
     refreshSeaCard();
+    refreshLey(si);
+    titleTick(si);
+    refreshTitles(si);
+    const ba = $('btnBuyAll');
+    if(ba) ba.disabled = !buyAllCan();
     refreshExpRow();
     for(const k in resRows){
       const r = resRows[k], d = r.def, lv = resLevel(k);
@@ -5690,19 +6700,19 @@
     set('st-clicks', num(S.clicks));
     set('st-events', S.events);
     set('st-resets', S.resets);
-    set('st-loops', seamsOpen()+' / '+STAGES.length);
+    set('st-loops', (stratumOf(si) > 1 ? L.stratumN(stratumOf(si))+' ' : '') + ((si % SEAMS)+1)+' / '+SEAMS);
     set('st-rp', num(S.rp));
-    set('st-stage', L.stages[si]);
+    set('st-stage', seamName(si));
     const rb = $('btnReset');
     if(rb){
       rb.disabled = gain <= 0;
       rb.innerHTML = supWrap(gain > 0 ? L.doRebirth(fmt(gain)) : L.rebirthLocked);
     }
     /* the marks on the tabs (1.4): something there can be used now */
-    tabs.core.classList.toggle('ready', gain > 0 || RESEARCH.some(canLearn));
+    tabs.core.classList.toggle('ready', gain > 0 || RESEARCH.some(canLearn) || LEY.some(canLey));
     tabs.mine.classList.toggle('ready', currentTab !== 'mine' && expOpen() && !S.paused && (expBackN() > 0 || expHomeN() > 0));
     tabs.bonus.classList.toggle('ready', currentTab !== 'bonus' && !S.paused && (
-      (visitOpen() && baseRate() > 0) ||
+      (visitOpen() && baseRate() > 0) || polishOK() ||
       (Ads.mode !== 'off' && Date.now() - (S.bonusSeen||0) > 30*60000 && REWARDS.some(rewardReady))));
   }
 
@@ -5738,6 +6748,7 @@
     if(!S.paused){
       const r = rate();
       if(r > 0){ const g = r*dt; S.c += g; S.total += g; S.grand += g; }
+      if(S.tailLeft > 0) S.tailLeft = Math.max(0, S.tailLeft - dt);
       capN();
       if(!orb){ orbTimer -= dt; if(orbTimer <= 0 && W > 80) spawnOrb(); }
     }
