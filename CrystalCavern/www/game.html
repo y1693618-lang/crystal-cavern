@@ -612,7 +612,7 @@
      the developer supplies one of their own, and Apple expects it to be
      reachable from inside the app — hence the card at the foot of the menu. */
   const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
-  const VERSION = '1.6';
+  const VERSION = '1.6.1';
 
   /* ================================================================
      Rewarded ads — one seam, four back ends
@@ -3944,6 +3944,28 @@
   };
   for(const k in T16b) Object.assign(T[k], T16b[k]);
 
+  /* 1.6.1 */
+  const T161 = {
+    ja:{rebirthMore:'もっと掘ると、再結晶で核がもらえます'},
+    en:{rebirthMore:'Dig deeper to earn cores from a rebirth'},
+    zh:{rebirthMore:'继续挖掘，重结晶就能获得核'},
+    zht:{rebirthMore:'繼續挖掘，重結晶就能獲得核'},
+    ko:{rebirthMore:'더 파면 재결정으로 핵을 얻을 수 있습니다'},
+    es:{rebirthMore:'Cava más para obtener núcleos al renacer'},
+    fr:{rebirthMore:'Creusez encore pour gagner des noyaux en renaissant'},
+    de:{rebirthMore:'Grab weiter, um durch einen Neustart Kerne zu bekommen'},
+    it:{rebirthMore:'Scava ancora per ottenere nuclei dalla rinascita'},
+    pt:{rebirthMore:'Cave mais para ganhar núcleos ao renascer'},
+    nl:{rebirthMore:'Graaf verder om kernen te krijgen bij een herstart'},
+    pl:{rebirthMore:'Kop dalej, by zdobyć rdzenie z odrodzenia'},
+    ru:{rebirthMore:'Копайте дальше, чтобы получить ядра за перерождение'},
+    tr:{rebirthMore:'Yeniden doğuştan çekirdek almak için kazmaya devam et'},
+    vi:{rebirthMore:'Đào thêm để nhận lõi khi tái sinh'},
+    th:{rebirthMore:'ขุดต่อเพื่อรับแกนจากการเกิดใหม่'},
+    id:{rebirthMore:'Gali lebih dalam untuk dapat inti dari lahir ulang'},
+  };
+  for(const k in T161) Object.assign(T[k], T161[k]);
+
   /* any line a language does not have yet is shown in English */
   for(const k in T) for(const key in T.en) if(!(key in T[k])) T[k][key] = T.en[key];
   let langId = 'ja';
@@ -4212,6 +4234,7 @@
              ly:{flow:0, core:0, map:0, prep:0, plot:0},
              garden:{open:0, g:[0], day:0, pol:0, vid:0, grown:0},
              dayN:0, dayLast:0, expN:0, questN:0, title:-1, tGot:null,
+             coreScale:1,          // 1.6.1: see coreTarget()
              t:Date.now()};
   GENS.forEach(g => S.gens[g.id] = 0);
   const SAVE_KEY = 'crystal-cave-v1';
@@ -4260,6 +4283,8 @@
     if(S.reach.i < OLD_SEAMS) S.reach.i = -1;
     S.tailLeft = Math.max(0, Math.min(7200, +d.tailLeft || 0));
     S.ley = int(d.ley, 0, 1e9); S.leyStrata = int(d.leyStrata, 0, 1e6);
+    S.coreScale = (Number.isFinite(+d.coreScale) && +d.coreScale >= 1) ? Math.min(1e250, +d.coreScale) : 1;
+    fixCoreScale();
     const ly = (d.ly && typeof d.ly === 'object') ? d.ly : {};
     S.ly = {}; LEY.forEach(x => S.ly[x.id] = int(ly[x.id], 0, x.max));
     const ga = (d.garden && typeof d.garden === 'object') ? d.garden : {};
@@ -4386,10 +4411,22 @@
   /* 1.6: the same as before up to 10^10 all-time; past that the cores grow
      more gently, so that numbers no longer run away (they used to reach
      "infinity" in a few weeks). Cores you already have are kept. */
-  function coreTarget(g){
+  function coreCurve(g){
     if(g < 1e6) return 0;
-    if(g <= 1e10) return Math.floor(Math.sqrt(g/1e6)*8);
-    return Math.floor(800 * Math.pow(Math.log10(g/1e10) + 1, 1.5));
+    if(g <= 1e10) return Math.sqrt(g/1e6)*8;
+    return 800 * Math.pow(Math.log10(g/1e10) + 1, 1.5);
+  }
+  /* 1.6.1: a player who reached 1.6 with more cores than the new curve
+     gives was stuck at "0 cores" for good. Their curve is raised once, to
+     the cores they hold (coreScale), and from there it grows at the same
+     rate as everyone else's: never fewer cores, and no run-away numbers. */
+  function coreTarget(g){
+    return Math.floor(coreCurve(g) * Math.max(1, S.coreScale || 1));
+  }
+  function fixCoreScale(){
+    if(S.coreScale > 1 || S.grand <= 1e10) return;
+    const c = coreCurve(S.grand);
+    if(c > 0 && S.cores > c) S.coreScale = Math.min(1e250, S.cores / c);
   }
   function coresOnReset(){
     if(S.grand < 1e6) return 0;
@@ -6279,9 +6316,11 @@
       .concat([S.title+1, S.dayN||0, S.dayLast||0, S.expN||0, S.questN||0,
                S.garden.open, S.garden.grown, S.garden.day, S.garden.pol, S.garden.vid,
                S.garden.g[0]||0, S.garden.g[1]||0, S.garden.g[2]||0])
-      .concat(LEY.map(x => lyLv(x.id)));
+      .concat(LEY.map(x => lyLv(x.id)))
+      /* 1.6.1: the raised core curve, in thousandths */
+      .concat([Math.round(Math.max(1, S.coreScale || 1) * 1000)]);
     const body = v.map(B36).join('-');
-    return 'CC6-' + body + '-' + sumOf(body);
+    return 'CC7-' + body + '-' + sumOf(body);
   }
   const seaBits = () => SEASONS.reduce((b, z, i) =>
     b | (S.seaOwn.skins.indexOf(z.id) >= 0 ? 1 << i : 0) | (S.seaOwn.deco.indexOf(z.id) >= 0 ? 1 << (i+4) : 0), 0);
@@ -6291,11 +6330,11 @@
   const seaKeyStr = v => { const i = v % 10 - 1; return v > 0 && SEASONS[i] ? SEASONS[i].id+'-'+Math.floor(v/10) : ''; };
   function decode(str){
     const s = String(str||'').trim().replace(/\s+/g,'');
-    const ver = /^CC([123456])-/i.exec(s);
+    const ver = /^CC([1234567])-/i.exec(s);
     if(ver){
-      const v2 = ver[1] !== '1', v3 = ver[1] >= '3', v4 = ver[1] >= '4', v5 = ver[1] >= '5', v6 = ver[1] === '6';
+      const v2 = ver[1] !== '1', v3 = ver[1] >= '3', v4 = ver[1] >= '4', v5 = ver[1] >= '5', v6 = ver[1] >= '6', v7 = ver[1] === '7';
       const p = s.split('-');
-      const values = 6 + GENS.length + (v2 ? 6 : 5) + (v3 ? 8 : 0) + (v4 ? 4 : 0) + (v5 ? 4 : 0) + (v6 ? 13 + LEY.length : 0);
+      const values = 6 + GENS.length + (v2 ? 6 : 5) + (v3 ? 8 : 0) + (v4 ? 4 : 0) + (v5 ? 4 : 0) + (v6 ? 13 + LEY.length : 0) + (v7 ? 1 : 0);
       if(p.length !== values + 2) return null;        // prefix + values + checksum
       const body = p.slice(1, -1).join('-');
       if(sumOf(body) !== p[p.length-1].toLowerCase()) return null;
@@ -6325,6 +6364,7 @@
         d.garden = {open:n(x+5), grown:n(x+6), day:n(x+7), pol:n(x+8), vid:n(x+9), g:[n(x+10), n(x+11), n(x+12)]};
         d.ly = {}; LEY.forEach((z,i) => d.ly[z.id] = n(x+13+i));
       }
+      if(v7) d.coreScale = n(tail + 22 + 13 + LEY.length) / 1000;
       if(v4){
         const x = tail + 14, bits = n(x);
         d.seaOwn = {skins:SEASONS.filter((z,i) => bits & (1 << i)).map(z => z.id),
@@ -6706,7 +6746,7 @@
     const rb = $('btnReset');
     if(rb){
       rb.disabled = gain <= 0;
-      rb.innerHTML = supWrap(gain > 0 ? L.doRebirth(fmt(gain)) : L.rebirthLocked);
+      rb.innerHTML = supWrap(gain > 0 ? L.doRebirth(fmt(gain)) : (S.grand >= 1e6 && L.rebirthMore ? L.rebirthMore : L.rebirthLocked));
     }
     /* the marks on the tabs (1.4): something there can be used now */
     tabs.core.classList.toggle('ready', gain > 0 || RESEARCH.some(canLearn) || LEY.some(canLey));
