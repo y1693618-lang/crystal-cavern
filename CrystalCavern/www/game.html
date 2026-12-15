@@ -414,6 +414,23 @@
   /* flex rather than a fixed grid, so an option can grow to fit a long
      word (Crepúsculo, Alacakaranlık) and the row wraps instead */
   .opt-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  /* 1.7: number format examples under each choice */
+  .opt .nf-ex{display:block;font-size:var(--t-11);color:var(--ink-dim);font-weight:500;margin-top:2px}
+  .opt .nf-txt{display:block}
+  /* 1.7: what 'Buy all' includes, folded away under the buttons */
+  .ba-pick{width:100%;margin-top:2px}
+  .ba-pick summary{cursor:pointer;color:var(--ink-dim);font-size:var(--t-12);padding:6px 2px;list-style-position:inside}
+  .ba-pick .quiet{margin:2px 2px 0}
+  .ba-pick .opt-grid .opt{flex:1 1 150px}
+  /* 1.7: the panel can fold away so the cave fills the screen. Only on
+     the phone layout; side by side there is nothing to gain */
+  .main.folded{grid-template-rows:minmax(210px,1fr) auto}
+  .shop.folded .list{display:none !important}
+  @media (min-width:860px){
+    .main.folded{grid-template-rows:none}
+    .shop.folded .list:not([hidden]){display:flex !important}
+    #wideBtn{display:none}
+  }
   .opt-grid .opt{flex:1 1 104px;min-width:min-content}
   .opt{
     display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:9px;cursor:pointer;min-height:44px;
@@ -522,6 +539,10 @@
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="fsIcon"><path d="M8 3H5a2 2 0 00-2 2v3M16 3h3a2 2 0 012 2v3M8 21H5a2 2 0 01-2-2v-3M16 21h3a2 2 0 002-2v-3"/></svg>
           <span id="fsLabel"></span>
         </button>
+        <button class="chip" id="wideBtn" aria-pressed="false">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="wideIcon"><path d="M6 9l6 6 6-6"/></svg>
+          <span id="wideLabel"></span>
+        </button>
         <button class="chip" id="pauseBtn">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" id="pauseIcon"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
           <span id="pauseLabel"></span>
@@ -612,7 +633,7 @@
      the developer supplies one of their own, and Apple expects it to be
      reachable from inside the app — hence the card at the foot of the menu. */
   const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
-  const VERSION = '1.6.1';
+  const VERSION = '1.7';
 
   /* ================================================================
      Rewarded ads — one seam, four back ends
@@ -3966,6 +3987,195 @@
   };
   for(const k in T161) Object.assign(T[k], T161[k]);
 
+  /* 1.7 */
+  const T17 = {
+    ja:{ev:{gold:['黄金の共鳴','20秒のあいだ、すべての収入が10倍'], short:['採掘隊の近道','出ていた採掘隊が、すぐに帰ってきた'],
+          ley:['地脈のしずく','地脈 +1'], treasure:['宝の球','収入の30分ぶんの結晶が見つかった'], luck:['幸運の球','10分のあいだ、収入が2倍']},
+        tr3Btn:'動画を見て3倍にする', luck30Btn:'動画を見て30分にする',
+        orbVidNote:'動画は見なくても大丈夫です。光る球の動画は、ほかの動画とは別に1日10回まで見られます。',
+        buyAllDone:'まとめて買いました', buyAllMore:n=>'ほか'+n+'種類', buyAllPick:'まとめ買いに入れる設備',
+        buyAllPickNote:'チェックを外した設備は、「全部まとめて買う」で買いません。',
+        wideOn:'広く見る', wideOff:'元に戻す',
+        nfTitle:'数字の表示', nfBody:'大きな数字の書き方を選べます。', nfOpts:['10の何乗','万・億・兆','K・M・B'],
+        rvTitle:'評価する', rvBody:'気に入っていただけたら、App Store で評価やレビューをいただけるととても励みになります。', rvBtn:'App Store で評価する',
+        howtoOrb:'ときどき光る球が画面を横切ります。消える前にタップするとボーナス。8種類あり、いちばん強いのは20秒間すべての収入が10倍になる「黄金の共鳴」です。「宝の球」と「幸運の球」は、動画を見るとごほうびが増えます（見なくても受け取れます）。'},
+    en:{ev:{gold:['Golden Resonance','All income ×10 for 20 seconds'], short:['Expedition Shortcut','Your expedition teams came straight back'],
+          ley:['Ley Droplet','Ley +1'], treasure:['Treasure Orb','Crystals worth 30 minutes of income'], luck:['Lucky Orb','Income ×2 for 10 minutes']},
+        tr3Btn:'Watch a video to triple it', luck30Btn:'Watch a video to make it 30 minutes',
+        orbVidNote:'The video is up to you. Orb videos have their own ten a day, separate from the other videos.',
+        buyAllDone:'Bought', buyAllMore:n=>'and '+n+' more', buyAllPick:'What “Buy all you can” buys',
+        buyAllPickNote:'Anything unticked is skipped by “Buy all you can”.',
+        wideOn:'Wider view', wideOff:'Back to normal',
+        nfTitle:'Number format', nfBody:'Choose how large numbers are written.', nfOpts:['Powers of ten','Myriads (万・億)','K, M, B'],
+        rvTitle:'Rate the game', rvBody:'If you enjoy the game, a rating or review on the App Store would mean a lot.', rvBtn:'Rate on the App Store',
+        howtoOrb:'Now and then a glowing orb drifts across the screen. Tap it before it fades for a bonus. There are eight kinds; the best is Golden Resonance, all income ×10 for 20 seconds. The Treasure Orb and the Lucky Orb give more if you watch a video (you get the bonus either way).'},
+    zh:{ev:{gold:['黄金共鸣','20秒内所有收入 ×10'], short:['采掘队的近路','出发的采掘队立刻回来了'],
+          ley:['地脉之滴','地脉 +1'], treasure:['宝藏光球','发现了相当于30分钟收入的结晶'], luck:['幸运光球','10分钟内收入 ×2']},
+        tr3Btn:'看视频领取三倍', luck30Btn:'看视频延长到30分钟',
+        orbVidNote:'视频可以不看。光球的视频与其他视频分开计算，每天最多10次。',
+        buyAllDone:'已一起购买', buyAllMore:n=>'等另外'+n+'种', buyAllPick:'「全部一起购买」包含的设备',
+        buyAllPickNote:'取消勾选的设备，「全部一起购买」时不会购买。',
+        wideOn:'放大画面', wideOff:'恢复原状',
+        nfTitle:'数字显示', nfBody:'可以选择大数字的写法。', nfOpts:['科学计数法','万・亿・兆','K・M・B'],
+        rvTitle:'评分', rvBody:'如果您喜欢这款游戏，欢迎在 App Store 评分或写评论，这对我是很大的鼓励。', rvBtn:'在 App Store 评分',
+        howtoOrb:'光球会不时横穿画面，在它消失前点击即可获得奖励。共有8种，最强的是20秒内所有收入 ×10 的「黄金共鸣」。「宝藏光球」和「幸运光球」看视频可以获得更多奖励（不看也能领取）。'},
+    zht:{ev:{gold:['黃金共鳴','20秒內所有收入 ×10'], short:['採掘隊的捷徑','出發的採掘隊立刻回來了'],
+          ley:['地脈之滴','地脈 +1'], treasure:['寶藏光球','發現了相當於30分鐘收入的結晶'], luck:['幸運光球','10分鐘內收入 ×2']},
+        tr3Btn:'看影片領取三倍', luck30Btn:'看影片延長到30分鐘',
+        orbVidNote:'影片可以不看。光球的影片與其他影片分開計算，每天最多10次。',
+        buyAllDone:'已一起購買', buyAllMore:n=>'等另外'+n+'種', buyAllPick:'「全部一起購買」包含的設備',
+        buyAllPickNote:'取消勾選的設備，「全部一起購買」時不會購買。',
+        wideOn:'放大畫面', wideOff:'恢復原狀',
+        nfTitle:'數字顯示', nfBody:'可以選擇大數字的寫法。', nfOpts:['科學記號','萬・億・兆','K・M・B'],
+        rvTitle:'評分', rvBody:'如果您喜歡這款遊戲，歡迎在 App Store 評分或撰寫評論，這對我是很大的鼓勵。', rvBtn:'在 App Store 評分',
+        howtoOrb:'光球會不時橫越畫面，在它消失前點擊即可獲得獎勵。共有8種，最強的是20秒內所有收入 ×10 的「黃金共鳴」。「寶藏光球」和「幸運光球」看影片可以獲得更多獎勵（不看也能領取）。'},
+    ko:{ev:{gold:['황금의 공명','20초 동안 모든 수입이 10배'], short:['채굴대의 지름길','나가 있던 채굴대가 바로 돌아왔다'],
+          ley:['지맥의 물방울','지맥 +1'], treasure:['보물 구슬','수입 30분 치의 결정을 찾았다'], luck:['행운의 구슬','10분 동안 수입이 2배']},
+        tr3Btn:'영상 보고 3배 받기', luck30Btn:'영상 보고 30분으로 늘리기',
+        orbVidNote:'영상은 보지 않아도 됩니다. 구슬 영상은 다른 영상과 별도로 하루 10번까지 볼 수 있습니다.',
+        buyAllDone:'한꺼번에 샀습니다', buyAllMore:n=>'외 '+n+'종류', buyAllPick:'「모두 한꺼번에 사기」에 넣을 설비',
+        buyAllPickNote:'체크를 끈 설비는 「모두 한꺼번에 사기」로 사지 않습니다.',
+        wideOn:'넓게 보기', wideOff:'원래대로',
+        nfTitle:'숫자 표시', nfBody:'큰 숫자를 쓰는 방법을 고를 수 있습니다.', nfOpts:['10의 거듭제곱','만・억・조','K・M・B'],
+        rvTitle:'평가하기', rvBody:'마음에 드셨다면 App Store에서 평가나 리뷰를 남겨 주시면 큰 힘이 됩니다.', rvBtn:'App Store에서 평가하기',
+        howtoOrb:'이따금 빛나는 구슬이 화면을 지나갑니다. 사라지기 전에 누르면 보너스. 8종류가 있고, 가장 강한 것은 20초 동안 모든 수입이 10배가 되는 「황금의 공명」입니다. 「보물 구슬」과 「행운의 구슬」은 영상을 보면 보상이 늘어납니다(보지 않아도 받을 수 있습니다).'},
+    es:{ev:{gold:['Resonancia dorada','Todos los ingresos ×10 durante 20 segundos'], short:['Atajo de la expedición','Tus expediciones han vuelto al instante'],
+          ley:['Gota telúrica','Líneas telúricas +1'], treasure:['Orbe del tesoro','Cristales equivalentes a 30 minutos de ingresos'], luck:['Orbe de la suerte','Ingresos ×2 durante 10 minutos']},
+        tr3Btn:'Ver un vídeo para triplicar', luck30Btn:'Ver un vídeo para llegar a 30 min',
+        orbVidNote:'El vídeo es opcional. Los vídeos de orbes tienen su propio límite de diez al día, aparte de los demás.',
+        buyAllDone:'Comprado', buyAllMore:n=>'y '+n+' más', buyAllPick:'Qué compra «Comprar todo lo posible»',
+        buyAllPickNote:'Lo que desmarques no se compra con «Comprar todo lo posible».',
+        wideOn:'Vista amplia', wideOff:'Volver',
+        nfTitle:'Formato de números', nfBody:'Elige cómo se escriben los números grandes.', nfOpts:['Potencias de diez','Unidades asiáticas (万・億)','K, M, B'],
+        rvTitle:'Valorar el juego', rvBody:'Si te gusta el juego, una valoración o reseña en la App Store ayuda muchísimo.', rvBtn:'Valorar en la App Store',
+        howtoOrb:'De vez en cuando un orbe luminoso cruza la pantalla. Tócalo antes de que se apague para conseguir un premio. Hay ocho tipos; el mejor es la Resonancia dorada: todos los ingresos ×10 durante 20 segundos. El Orbe del tesoro y el Orbe de la suerte dan más si ves un vídeo (el premio lo recibes igualmente).'},
+    fr:{ev:{gold:['Résonance dorée','Tous les revenus ×10 pendant 20 secondes'], short:['Raccourci d’expédition','Vos expéditions sont revenues aussitôt'],
+          ley:['Goutte tellurique','Lignes telluriques +1'], treasure:['Orbe au trésor','Des cristaux valant 30 minutes de revenus'], luck:['Orbe de chance','Revenus ×2 pendant 10 minutes']},
+        tr3Btn:'Tripler avec une vidéo', luck30Btn:'Passer à 30 min avec une vidéo',
+        orbVidNote:'La vidéo est facultative. Les vidéos d’orbes ont leur propre limite de dix par jour, à part des autres.',
+        buyAllDone:'Achats effectués', buyAllMore:n=>'et '+n+' autres', buyAllPick:'Ce qu’achète « Tout acheter »',
+        buyAllPickNote:'Ce qui est décoché est ignoré par « Tout acheter ».',
+        wideOn:'Vue élargie', wideOff:'Revenir',
+        nfTitle:'Affichage des nombres', nfBody:'Choisissez l’écriture des grands nombres.', nfOpts:['Puissances de dix','Unités asiatiques (万・億)','K, M, B'],
+        rvTitle:'Noter le jeu', rvBody:'Si le jeu vous plaît, une note ou un avis sur l’App Store aide énormément.', rvBtn:'Noter sur l’App Store',
+        howtoOrb:'De temps en temps, un orbe lumineux traverse l’écran. Touchez-le avant qu’il ne disparaisse pour obtenir un bonus. Il en existe huit ; le meilleur, Résonance dorée, multiplie tous les revenus par 10 pendant 20 secondes. L’Orbe au trésor et l’Orbe de chance donnent plus avec une vidéo (le bonus est acquis dans tous les cas).'},
+    de:{ev:{gold:['Goldene Resonanz','Alle Einnahmen 20 Sekunden lang ×10'], short:['Abkürzung der Expedition','Deine Expeditionen sind sofort zurück'],
+          ley:['Erdader-Tropfen','Erdadern +1'], treasure:['Schatzkugel','Kristalle im Wert von 30 Minuten Einnahmen'], luck:['Glückskugel','Einnahmen 10 Minuten lang ×2']},
+        tr3Btn:'Video ansehen und verdreifachen', luck30Btn:'Video ansehen: 30 Minuten',
+        orbVidNote:'Das Video ist freiwillig. Kugel-Videos haben ihr eigenes Limit von zehn pro Tag, getrennt von den anderen.',
+        buyAllDone:'Gekauft', buyAllMore:n=>'und '+n+' weitere', buyAllPick:'Was „Alles kaufen“ kauft',
+        buyAllPickNote:'Nicht Angehaktes überspringt „Alles kaufen“.',
+        wideOn:'Größere Ansicht', wideOff:'Zurück',
+        nfTitle:'Zahlenformat', nfBody:'Wähle, wie große Zahlen geschrieben werden.', nfOpts:['Zehnerpotenzen','Asiatische Einheiten (万・億)','K, M, B'],
+        rvTitle:'Spiel bewerten', rvBody:'Wenn dir das Spiel gefällt, hilft eine Bewertung im App Store sehr.', rvBtn:'Im App Store bewerten',
+        howtoOrb:'Ab und zu schwebt eine leuchtende Kugel über den Bildschirm. Tippe sie an, bevor sie verblasst, und du bekommst einen Bonus. Es gibt acht Arten; die beste ist die Goldene Resonanz: alle Einnahmen 20 Sekunden lang ×10. Schatzkugel und Glückskugel geben mit einem Video mehr (den Bonus bekommst du so oder so).'},
+    it:{ev:{gold:['Risonanza dorata','Tutti i guadagni ×10 per 20 secondi'], short:['Scorciatoia della spedizione','Le tue spedizioni sono tornate subito'],
+          ley:['Goccia tellurica','Linee telluriche +1'], treasure:['Sfera del tesoro','Cristalli pari a 30 minuti di guadagni'], luck:['Sfera fortunata','Guadagni ×2 per 10 minuti']},
+        tr3Btn:'Triplica con un video', luck30Btn:'Porta a 30 minuti con un video',
+        orbVidNote:'Il video è facoltativo. I video delle sfere hanno un loro limite di dieci al giorno, separato dagli altri.',
+        buyAllDone:'Acquistato', buyAllMore:n=>'e altri '+n, buyAllPick:'Cosa compra «Compra tutto il possibile»',
+        buyAllPickNote:'Le voci senza spunta vengono saltate da «Compra tutto il possibile».',
+        wideOn:'Vista ampia', wideOff:'Torna normale',
+        nfTitle:'Formato dei numeri', nfBody:'Scegli come scrivere i numeri grandi.', nfOpts:['Potenze di dieci','Unità asiatiche (万・億)','K, M, B'],
+        rvTitle:'Valuta il gioco', rvBody:'Se il gioco ti piace, una valutazione o recensione sull’App Store aiuta tantissimo.', rvBtn:'Valuta sull’App Store',
+        howtoOrb:'Ogni tanto una sfera luminosa attraversa lo schermo. Toccala prima che svanisca per un bonus. Ce ne sono otto tipi; la migliore è la Risonanza dorata: tutti i guadagni ×10 per 20 secondi. La Sfera del tesoro e la Sfera fortunata danno di più guardando un video (il bonus lo ricevi comunque).'},
+    pt:{ev:{gold:['Ressonância dourada','Toda a renda ×10 por 20 segundos'], short:['Atalho da expedição','Suas expedições voltaram na hora'],
+          ley:['Gota telúrica','Linhas telúricas +1'], treasure:['Orbe do tesouro','Cristais equivalentes a 30 minutos de renda'], luck:['Orbe da sorte','Renda ×2 por 10 minutos']},
+        tr3Btn:'Ver um vídeo para triplicar', luck30Btn:'Ver um vídeo para 30 minutos',
+        orbVidNote:'O vídeo é opcional. Os vídeos de orbes têm seu próprio limite de dez por dia, separado dos outros.',
+        buyAllDone:'Comprado', buyAllMore:n=>'e mais '+n, buyAllPick:'O que “Comprar tudo o que der” compra',
+        buyAllPickNote:'Itens desmarcados são ignorados por “Comprar tudo o que der”.',
+        wideOn:'Visão ampla', wideOff:'Voltar ao normal',
+        nfTitle:'Formato dos números', nfBody:'Escolha como os números grandes são escritos.', nfOpts:['Potências de dez','Unidades asiáticas (万・億)','K, M, B'],
+        rvTitle:'Avaliar o jogo', rvBody:'Se você gosta do jogo, uma avaliação na App Store ajuda muito.', rvBtn:'Avaliar na App Store',
+        howtoOrb:'De vez em quando um orbe brilhante atravessa a tela. Toque nele antes que suma para ganhar um bônus. São oito tipos; o melhor é a Ressonância dourada: toda a renda ×10 por 20 segundos. O Orbe do tesouro e o Orbe da sorte dão mais se você assistir a um vídeo (o bônus vem de qualquer jeito).'},
+    nl:{ev:{gold:['Gouden resonantie','Alle inkomsten 20 seconden ×10'], short:['Korte route','Je expedities zijn meteen terug'],
+          ley:['Aardaderdruppel','Aardaders +1'], treasure:['Schatbol','Kristallen ter waarde van 30 minuten inkomsten'], luck:['Geluksbol','Inkomsten 10 minuten ×2']},
+        tr3Btn:'Video bekijken en verdrievoudigen', luck30Btn:'Video bekijken: 30 minuten',
+        orbVidNote:'De video is niet verplicht. Bolvideo’s hebben hun eigen limiet van tien per dag, los van de andere.',
+        buyAllDone:'Gekocht', buyAllMore:n=>'en nog '+n, buyAllPick:'Wat ‘Alles kopen wat kan’ koopt',
+        buyAllPickNote:'Wat je uitvinkt, slaat ‘Alles kopen wat kan’ over.',
+        wideOn:'Groter beeld', wideOff:'Terug',
+        nfTitle:'Getalnotatie', nfBody:'Kies hoe grote getallen worden geschreven.', nfOpts:['Machten van tien','Aziatische eenheden (万・億)','K, M, B'],
+        rvTitle:'Beoordeel het spel', rvBody:'Vind je het spel leuk? Een beoordeling in de App Store helpt enorm.', rvBtn:'Beoordeel in de App Store',
+        howtoOrb:'Af en toe zweeft er een gloeiende bol over het scherm. Tik erop voordat hij vervaagt voor een bonus. Er zijn acht soorten; de beste is Gouden resonantie: alle inkomsten 20 seconden ×10. De Schatbol en de Geluksbol geven meer als je een video kijkt (de bonus krijg je hoe dan ook).'},
+    pl:{ev:{gold:['Złoty rezonans','Cały dochód ×10 przez 20 sekund'], short:['Skrót wyprawy','Twoje wyprawy od razu wróciły'],
+          ley:['Kropla żył ziemi','Żyły ziemi +1'], treasure:['Kula skarbu','Kryształy warte 30 minut dochodu'], luck:['Kula szczęścia','Dochód ×2 przez 10 minut']},
+        tr3Btn:'Obejrzyj film i potrój', luck30Btn:'Obejrzyj film: 30 minut',
+        orbVidNote:'Film jest dobrowolny. Filmy z kul mają własny limit dziesięciu dziennie, osobno od pozostałych.',
+        buyAllDone:'Kupiono', buyAllMore:n=>'i '+n+' innych', buyAllPick:'Co kupuje „Kup wszystko”',
+        buyAllPickNote:'Odznaczone pozycje są pomijane przez „Kup wszystko”.',
+        wideOn:'Szerszy widok', wideOff:'Przywróć',
+        nfTitle:'Zapis liczb', nfBody:'Wybierz, jak zapisywać duże liczby.', nfOpts:['Potęgi dziesięciu','Jednostki azjatyckie (万・億)','K, M, B'],
+        rvTitle:'Oceń grę', rvBody:'Jeśli gra ci się podoba, ocena w App Store bardzo pomaga.', rvBtn:'Oceń w App Store',
+        howtoOrb:'Od czasu do czasu przez ekran przelatuje świecąca kula. Dotknij jej, zanim zniknie, by dostać bonus. Jest osiem rodzajów; najlepszy to Złoty rezonans: cały dochód ×10 przez 20 sekund. Kula skarbu i Kula szczęścia dają więcej po obejrzeniu filmu (bonus dostajesz i tak).'},
+    ru:{ev:{gold:['Золотой резонанс','Весь доход ×10 на 20 секунд'], short:['Короткий путь','Экспедиции сразу вернулись'],
+          ley:['Капля земных жил','Земные жилы +1'], treasure:['Шар сокровищ','Кристаллы на 30 минут дохода'], luck:['Шар удачи','Доход ×2 на 10 минут']},
+        tr3Btn:'Посмотреть видео и утроить', luck30Btn:'Посмотреть видео: 30 минут',
+        orbVidNote:'Видео необязательно. Для видео шаров свой лимит — десять в день, отдельно от остальных.',
+        buyAllDone:'Куплено', buyAllMore:n=>'и ещё '+n, buyAllPick:'Что покупает «Купить всё»',
+        buyAllPickNote:'Пункты без галочки «Купить всё» пропускает.',
+        wideOn:'Шире', wideOff:'Как было',
+        nfTitle:'Формат чисел', nfBody:'Выберите, как записывать большие числа.', nfOpts:['Степени десяти','Азиатские единицы (万・億)','K, M, B'],
+        rvTitle:'Оценить игру', rvBody:'Если игра вам нравится, оценка в App Store очень поможет.', rvBtn:'Оценить в App Store',
+        howtoOrb:'Время от времени по экрану проплывает светящийся шар. Коснитесь его, пока он не исчез, — будет бонус. Всего восемь видов; лучший — «Золотой резонанс»: весь доход ×10 на 20 секунд. «Шар сокровищ» и «Шар удачи» дают больше за просмотр видео (бонус вы получите в любом случае).'},
+    tr:{ev:{gold:['Altın rezonans','20 saniye boyunca tüm gelir ×10'], short:['Sefer kestirmesi','Seferlerin hemen geri döndü'],
+          ley:['Yer damarı damlası','Yer damarı +1'], treasure:['Hazine küresi','30 dakikalık gelire denk kristal'], luck:['Şans küresi','10 dakika boyunca gelir ×2']},
+        tr3Btn:'Video izle, üç katına çıkar', luck30Btn:'Video izle, 30 dakika yap',
+        orbVidNote:'Video isteğe bağlıdır. Küre videolarının diğerlerinden ayrı, günde on kezlik kendi sınırı vardır.',
+        buyAllDone:'Satın alındı', buyAllMore:n=>'ve '+n+' tane daha', buyAllPick:'“Alınabilen her şeyi al” neleri alır',
+        buyAllPickNote:'İşareti kaldırılanlar “Alınabilen her şeyi al” ile alınmaz.',
+        wideOn:'Geniş görünüm', wideOff:'Geri al',
+        nfTitle:'Sayı biçimi', nfBody:'Büyük sayıların nasıl yazılacağını seç.', nfOpts:['Onun kuvvetleri','Asya birimleri (万・億)','K, M, B'],
+        rvTitle:'Oyunu puanla', rvBody:'Oyunu sevdiysen App Store’da puan vermen çok yardımcı olur.', rvBtn:'App Store’da puanla',
+        howtoOrb:'Arada bir ekranın üzerinden parlayan bir küre geçer. Kaybolmadan önce dokunursan bonus kazanırsın. Sekiz çeşidi var; en iyisi Altın rezonans: 20 saniye boyunca tüm gelir ×10. Hazine küresi ve Şans küresi video izlersen daha fazlasını verir (bonusu her durumda alırsın).'},
+    vi:{ev:{gold:['Cộng hưởng vàng','Mọi thu nhập ×10 trong 20 giây'], short:['Lối tắt thám hiểm','Đội thám hiểm đã về ngay'],
+          ley:['Giọt địa mạch','Địa mạch +1'], treasure:['Quả cầu kho báu','Tinh thể bằng 30 phút thu nhập'], luck:['Quả cầu may mắn','Thu nhập ×2 trong 10 phút']},
+        tr3Btn:'Xem video để nhận gấp ba', luck30Btn:'Xem video để kéo dài 30 phút',
+        orbVidNote:'Không bắt buộc xem video. Video quả cầu có giới hạn riêng 10 lần mỗi ngày, tách biệt với các video khác.',
+        buyAllDone:'Đã mua', buyAllMore:n=>'và '+n+' loại khác', buyAllPick:'Những gì “Mua hết những gì có thể” sẽ mua',
+        buyAllPickNote:'Mục bỏ chọn sẽ được bỏ qua.',
+        wideOn:'Xem rộng', wideOff:'Trở lại',
+        nfTitle:'Cách hiện số', nfBody:'Chọn cách viết số lớn.', nfOpts:['Lũy thừa của 10','Đơn vị châu Á (万・億)','K, M, B'],
+        rvTitle:'Đánh giá trò chơi', rvBody:'Nếu bạn thích trò chơi, một đánh giá trên App Store sẽ giúp rất nhiều.', rvBtn:'Đánh giá trên App Store',
+        howtoOrb:'Thỉnh thoảng một quả cầu phát sáng bay ngang màn hình. Chạm vào trước khi nó biến mất để nhận thưởng. Có tám loại; mạnh nhất là Cộng hưởng vàng: mọi thu nhập ×10 trong 20 giây. Quả cầu kho báu và Quả cầu may mắn cho nhiều hơn nếu bạn xem video (không xem vẫn nhận được thưởng).'},
+    th:{ev:{gold:['การสั่นพ้องสีทอง','รายได้ทั้งหมด ×10 นาน 20 วินาที'], short:['ทางลัดของคณะสำรวจ','คณะสำรวจกลับมาทันที'],
+          ley:['หยดสายแร่ใต้พิภพ','สายแร่ใต้พิภพ +1'], treasure:['ลูกแก้วสมบัติ','คริสตัลเท่ากับรายได้ 30 นาที'], luck:['ลูกแก้วนำโชค','รายได้ ×2 นาน 10 นาที']},
+        tr3Btn:'ดูวิดีโอเพื่อรับสามเท่า', luck30Btn:'ดูวิดีโอเพื่อขยายเป็น 30 นาที',
+        orbVidNote:'ไม่ต้องดูวิดีโอก็ได้ วิดีโอของลูกแก้วมีโควตาแยก 10 ครั้งต่อวัน ไม่รวมกับวิดีโออื่น',
+        buyAllDone:'ซื้อแล้ว', buyAllMore:n=>'และอีก '+n+' อย่าง', buyAllPick:'สิ่งที่ "ซื้อทั้งหมดที่ซื้อได้" จะซื้อ',
+        buyAllPickNote:'รายการที่ไม่ได้ติ๊กจะถูกข้าม',
+        wideOn:'มุมมองกว้าง', wideOff:'กลับเหมือนเดิม',
+        nfTitle:'รูปแบบตัวเลข', nfBody:'เลือกวิธีเขียนตัวเลขขนาดใหญ่', nfOpts:['ยกกำลังสิบ','หน่วยเอเชีย (万・億)','K, M, B'],
+        rvTitle:'ให้คะแนนเกม', rvBody:'ถ้าชอบเกมนี้ การให้คะแนนใน App Store ช่วยได้มาก', rvBtn:'ให้คะแนนใน App Store',
+        howtoOrb:'บางครั้งจะมีลูกแก้วเรืองแสงลอยผ่านหน้าจอ แตะก่อนที่มันจะหายไปเพื่อรับโบนัส มีทั้งหมด 8 แบบ ดีที่สุดคือ "การสั่นพ้องสีทอง" รายได้ทั้งหมด ×10 นาน 20 วินาที "ลูกแก้วสมบัติ" และ "ลูกแก้วนำโชค" จะให้มากขึ้นถ้าดูวิดีโอ (ไม่ดูก็ได้รับโบนัส)'},
+    id:{ev:{gold:['Resonansi emas','Semua pendapatan ×10 selama 20 detik'], short:['Jalan pintas ekspedisi','Ekspedisimu langsung kembali'],
+          ley:['Tetes urat bumi','Urat bumi +1'], treasure:['Bola harta','Kristal senilai 30 menit pendapatan'], luck:['Bola keberuntungan','Pendapatan ×2 selama 10 menit']},
+        tr3Btn:'Lipat tigakan lewat video', luck30Btn:'Jadikan 30 menit lewat video',
+        orbVidNote:'Video tidak wajib. Video bola punya batas sendiri, sepuluh per hari, terpisah dari video lain.',
+        buyAllDone:'Dibeli', buyAllMore:n=>'dan '+n+' lainnya', buyAllPick:'Yang dibeli “Beli semua yang bisa”',
+        buyAllPickNote:'Item yang tidak dicentang dilewati oleh “Beli semua yang bisa”.',
+        wideOn:'Tampilan lebar', wideOff:'Kembali',
+        nfTitle:'Format angka', nfBody:'Pilih cara menulis angka besar.', nfOpts:['Pangkat sepuluh','Satuan Asia (万・億)','K, M, B'],
+        rvTitle:'Beri nilai', rvBody:'Kalau kamu suka gamenya, nilai di App Store sangat membantu.', rvBtn:'Beri nilai di App Store',
+        howtoOrb:'Sesekali bola bercahaya melintas di layar. Ketuk sebelum menghilang untuk dapat bonus. Ada delapan jenis; yang terbaik adalah Resonansi emas: semua pendapatan ×10 selama 20 detik. Bola harta dan Bola keberuntungan memberi lebih banyak jika kamu menonton video (bonus tetap didapat tanpa menonton).'},
+  };
+  for(const k in T17){
+    const o = T17[k], t = T[k];
+    Object.assign(t.events, o.ev);
+    if(Array.isArray(t.howto) && t.howto[3]) t.howto[3] = [t.howto[3][0], o.howtoOrb.replace(/▶/g, '▶\uFE0E')];
+    delete o.ev; delete o.howtoOrb;
+    Object.assign(t, o);
+  }
+  /* the units for "万・億・兆", in each language's own characters; the
+     other languages borrow the Japanese ones. 10^4 steps up to 10^68 */
+  const MYR = {
+    ja:['万','億','兆','京','垓','秭','穣','溝','澗','正','載','極','恒河沙','阿僧祇','那由他','不可思議','無量大数'],
+    zh:['万','亿','兆','京','垓','秭','穰','沟','涧','正','载','极','恒河沙','阿僧祇','那由他','不可思议','无量大数'],
+    zht:['萬','億','兆','京','垓','秭','穰','溝','澗','正','載','極','恆河沙','阿僧祇','那由他','不可思議','無量大數'],
+    ko:['만','억','조','경','해','자','양','구','간','정','재','극','항하사','아승기','나유타','불가사의','무량대수']
+  };
+
   /* any line a language does not have yet is shown in English */
   for(const k in T) for(const key in T.en) if(!(key in T[k])) T[k][key] = T.en[key];
   let langId = 'ja';
@@ -4235,6 +4445,11 @@
              garden:{open:0, g:[0], day:0, pol:0, vid:0, grown:0},
              dayN:0, dayLast:0, expN:0, questN:0, title:-1, tGot:null,
              coreScale:1,          // 1.6.1: see coreTarget()
+             /* 1.7 — noBuy: buildings 'Buy all' leaves alone (id: 1).
+                rv2: the second rating request (first grown crystal) made */
+             noBuy:{}, rv2:false,
+             /* ovDay / ovUsed: orb videos today, a limit of their own */
+             ovDay:'', ovUsed:0,
              t:Date.now()};
   GENS.forEach(g => S.gens[g.id] = 0);
   const SAVE_KEY = 'crystal-cave-v1';
@@ -4243,6 +4458,8 @@
      S.dbl      ×2 income from a bonus or a daily gift, saved, and kept
                 through a rebirth. Echo wins while both run. */
   let echoUntil = 0;
+  /* 1.7: the Golden Resonance orb, ×10 for 20 seconds, not saved */
+  let goldUntil = 0;
 
   /* 1.4.1: crystals stop at 10^300. Past about 1.8 × 10^308 a number
      becomes "infinity", which a save cannot hold: it was written as
@@ -4301,6 +4518,11 @@
     S.quest = {day:String(q.day||''), ids:Array.isArray(q.ids) ? q.ids.filter(x => typeof x === 'string').slice(0,3) : [],
                p:(q.p && typeof q.p === 'object') ? q.p : {}, done:!!q.done};
     S.reviewAsked = !!d.reviewAsked; S.bonusSeen = +d.bonusSeen || 0;
+    S.rv2 = !!d.rv2;
+    S.ovDay = String(d.ovDay || ''); S.ovUsed = Math.max(0, +d.ovUsed || 0);
+    S.noBuy = {};
+    if(d.noBuy && typeof d.noBuy === 'object')
+      TAPS.concat(GENS).forEach(x => { if(d.noBuy[x.id]) S.noBuy[x.id] = 1; });
     const se = (d.sea && typeof d.sea === 'object') ? d.sea : {};
     S.sea = {key:String(se.key||''), n:int(se.n, 0, 1e6), day:String(se.day||''),
              today:int(se.today, 0, SEA_DAY_MAX), tier:int(se.tier, 0, SEA_TIERS.length)};
@@ -4321,8 +4543,8 @@
   }
 
   const coreMult = () => 1 + S.cores*0.02;
-  const boostMult = () => { const n = Date.now(); return n < echoUntil ? 5 : (n < S.dbl ? 2 : 1); };
-  const boostEnds = () => { const n = Date.now(); return n < echoUntil ? echoUntil : S.dbl; };
+  const boostMult = () => { const n = Date.now(); return n < goldUntil ? 10 : n < echoUntil ? 5 : (n < S.dbl ? 2 : 1); };
+  const boostEnds = () => { const n = Date.now(); return n < goldUntil ? goldUntil : n < echoUntil ? echoUntil : S.dbl; };
   const costOf = (d,o) => Math.ceil(d.base * Math.pow(d.grow||1.15, o));
   /* buying k copies at once: a geometric series, so no loop is needed */
   function costN(d, o, k){
@@ -4463,14 +4685,38 @@
     return m.toLocaleString(loc(), {minimumFractionDigits:2, maximumFractionDigits:2}) +
       '\u00A0×\u00A010' + String(e).split('').map(d => SUP[d]).join('');
   }
-  function fmt(n){
+  /* 1.7: the reader may pick another way to write large numbers.
+     0  1.23 × 10⁸ (as before, and the default)
+     1  myriads, 4.56億 — four digits a step, in the language's own
+        characters (others borrow the Japanese); past 無量大数 (10^68)
+        it falls back to 0
+     2  K, M, B, T, then aa, ab … — three digits a step, to 10^300 */
+  let numFmt = 0;
+  const abcUnit = k => k <= 4 ? ['','K','M','B','T'][k]
+    : String.fromCharCode(97 + Math.floor((k-5)/26)) + String.fromCharCode(97 + (k-5) % 26);
+  function compact(n, f){
+    const step = f === 1 ? 4 : 3;
+    const units = f === 1 ? (MYR[langId] || MYR.ja) : null;
+    let k = Math.floor(Math.log10(n) / step);
+    let m = n / Math.pow(10, k*step);
+    if(m >= Math.pow(10, step) - 0.5){ k++; m = n / Math.pow(10, k*step); }   // 9999.6万 is 1.00億
+    if(k < 1) return null;
+    if(units && k > units.length) return null;
+    const d = m < 9.995 ? 2 : m < 99.95 ? 1 : 0;
+    return m.toLocaleString(loc(), {minimumFractionDigits:d, maximumFractionDigits:d, useGrouping:false}) +
+      (units ? units[k-1] : abcUnit(k));
+  }
+  function fmtAs(n, f){
     if(!(n > 0)) return '0';
+    if(f && n >= 1e4 && isFinite(n)){ const c = compact(n, f); if(c) return c; }
     return n >= BIG ? sci(n) : num(n);
   }
+  const fmt = n => fmtAs(n, numFmt);
   /* the core multiplier, in the reader's own decimal style (1.06 / 1,06);
      no decimals once it is in the thousands, and 1.23 × 10¹⁵ beyond that */
   const fmtMult = () => {
     const m = coreMult();
+    if(numFmt && m >= 1e4) return fmt(m);
     if(m >= BIG) return sci(m);
     return m.toLocaleString(loc(), m < 1000 ? {minimumFractionDigits:2, maximumFractionDigits:2} : {maximumFractionDigits:0});
   };
@@ -4558,6 +4804,8 @@
   const afterOrbGap = () => { if(extraOrbs > 0){ extraOrbs--; return 20; } return nextOrbGap(); };
 
   let pulse=0, tick=0, orb=null, orbTimer = ORB_FIRST;
+  /* 1.7: the rock lights up for 0.7 seconds after a tap */
+  let tapGlow = 0;
 
   /* each stratum turns the whole palette, so the same seams look new */
   const stageColor = (i,t) => {
@@ -4565,6 +4813,109 @@
     return {h: st.hue<0 ? (t*40)%360 : (st.hue + turn) % 360, s: st.sat, l: st.light};
   };
   const shardL = l => skin.dark ? l : Math.max(24, l-34);
+
+  /* 1.7: the crystal sits on a rock instead of a flat shadow. Dark stone,
+     veins of the seam's own colour that breathe slowly, small crystal
+     buds, sparks rising, a lit rim — and on every tap the whole rock
+     flashes for 0.7 seconds, with a ring of light spreading out. With
+     reduced motion nothing moves: no breathing, sparks or ring; a tap
+     still brightens it. */
+  const ROCK_BODY = [[-0.80,0.10],[-0.72,-0.02],[-0.52,-0.08],[-0.26,-0.05],[0,-0.07],[0.27,-0.05],[0.52,-0.09],[0.74,-0.01],[0.82,0.11],[0.68,0.24],[0.32,0.31],[-0.08,0.32],[-0.46,0.28],[-0.70,0.21]];
+  const ROCK_TOP = ROCK_BODY.slice(0, 9);
+  const ROCK_FACETS = [
+    [[[-0.72,-0.02],[-0.52,-0.08],[-0.40,0.10],[-0.66,0.12]], 0.10],
+    [[[-0.26,-0.05],[0,-0.07],[0.05,0.08],[-0.22,0.10]], 0.08],
+    [[[0.27,-0.05],[0.52,-0.09],[0.60,0.08],[0.34,0.10]], 0.09],
+    [[[-0.40,0.10],[-0.22,0.10],[-0.12,0.30],[-0.46,0.28]], -0.10],
+    [[[0.34,0.10],[0.60,0.08],[0.68,0.24],[0.32,0.31]], -0.12],
+    [[[0.05,0.08],[0.34,0.10],[0.32,0.31],[-0.08,0.32]], -0.05]];
+  const ROCK_VEINS = [
+    [[-0.66,0.04],[-0.52,0.10],[-0.44,0.17],[-0.33,0.22],[-0.22,0.29]],
+    [[-0.44,0.17],[-0.54,0.24],[-0.58,0.30]],
+    [[0.14,0.00],[0.22,0.09],[0.18,0.17],[0.27,0.24],[0.24,0.31]],
+    [[0.22,0.09],[0.36,0.13],[0.46,0.12]],
+    [[0.58,0.02],[0.64,0.12],[0.72,0.17]],
+    [[-0.12,0.10],[-0.05,0.18],[-0.09,0.27]]];
+  const ROCK_PEBBLES = [[-0.98,0.24,0.07],[-0.88,0.29,0.04],[0.96,0.22,0.06],[1.06,0.28,0.035],[0.55,0.33,0.035]];
+  const ROCK_BUDS = [[-0.60,0.00,0.075,-0.25],[-0.50,0.03,0.05,0.15],[0.60,0.01,0.07,0.2],[0.70,0.05,0.045,-0.1],[0.42,-0.02,0.04,0.05],[-0.30,0.01,0.035,0.1]];
+  const ROCK_SPARKS = [[-0.46,0.10],[0.24,0.05],[0.62,0.06],[-0.08,0.12],[-0.62,0.02],[0.40,0.10],[-0.30,0.08],[0.10,0.06],[0.70,0.10],[-0.70,0.08]];
+  function drawRock(cx, baseY, u, col){
+    const dk = skin.dark, H0 = baseY + 6, tapF = tapGlow;
+    const sat = Math.min(100, col.s + 15);
+    const rk = (l, a) => 'hsla('+col.h+',18%,'+(dk ? l*0.75+4 : l+40)+'%,'+(a == null ? 1 : a)+')';
+    const mid = 'hsla('+col.h+','+col.s+'%,'+shardL(Math.min(70, col.l+8))+'%,';
+    const P = pts => { ctx.beginPath(); pts.forEach((p,i) => { const x = cx+p[0]*u, y = H0+p[1]*u; i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); }); };
+    const line = l => { P(l); ctx.stroke(); };
+    const breath = (reduce || S.paused) ? 1 : 0.8 + 0.2*Math.sin(tick*1.6);
+    const glow = Math.min(1.6, breath + tapF*0.9);
+    ctx.save();
+    ctx.translate(cx, H0); ctx.scale(1.3, 1.3); ctx.translate(-cx, -H0);
+    /* soft shadow on the ground */
+    ctx.save(); ctx.beginPath(); ctx.ellipse(cx, H0+0.30*u, 1.0*u, 0.10*u, 0, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(0,0,0,'+(dk ? 0.45 : 0.18)+')'; ctx.filter = 'blur(6px)'; ctx.fill(); ctx.restore();
+    /* the stone */
+    P(ROCK_BODY); ctx.closePath();
+    const g = ctx.createLinearGradient(0, H0-0.1*u, 0, H0+0.32*u);
+    g.addColorStop(0, rk(24)); g.addColorStop(0.45, rk(14)); g.addColorStop(1, rk(6));
+    ctx.fillStyle = g; ctx.fill();
+    ROCK_FACETS.forEach(f => { P(f[0]); ctx.closePath();
+      ctx.fillStyle = f[1] > 0 ? 'rgba(255,255,255,'+(dk ? f[1]*0.55 : f[1])+')' : 'rgba(0,0,0,'+(-f[1]*(dk ? 2.2 : 1))+')'; ctx.fill(); });
+    /* light from the crystal pooling on the top */
+    const pool = ctx.createRadialGradient(cx, H0-0.02*u, 0, cx, H0, 0.75*u);
+    pool.addColorStop(0, mid+Math.min(0.9, 0.45*glow + tapF*0.4)+')'); pool.addColorStop(1, mid+(tapF*0.25)+')');
+    P(ROCK_BODY); ctx.closePath(); ctx.fillStyle = pool; ctx.fill();
+    ctx.strokeStyle = mid+'0.28)'; ctx.lineWidth = 1;
+    ROCK_FACETS.forEach(f => { P(f[0]); ctx.closePath(); ctx.stroke(); });
+    /* pebbles */
+    ROCK_PEBBLES.forEach(p => {
+      const x = cx+p[0]*u, y = H0+p[1]*u, r = p[2]*u; ctx.beginPath();
+      for(let k=0;k<7;k++){ const a = k/7*Math.PI*2, rr = r*(0.8+0.25*Math.sin(k*2.3+p[0]*9)); ctx.lineTo(x+Math.cos(a)*rr, y+Math.sin(a)*rr*0.6); }
+      ctx.closePath(); ctx.fillStyle = rk(13); ctx.fill(); ctx.strokeStyle = rk(24, 0.7); ctx.lineWidth = 1; ctx.stroke(); });
+    /* the veins: a wide glow, then a hot core */
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.shadowColor = mid+'1)'; ctx.shadowBlur = 14 + tapF*40;
+    ctx.strokeStyle = mid+Math.min(1, 0.55*glow)+')'; ctx.lineWidth = 4.5 + tapF*6; ROCK_VEINS.forEach(line);
+    ctx.shadowBlur = 6 + tapF*16;
+    ctx.strokeStyle = 'hsla('+col.h+','+sat+'%,'+shardL(Math.min(92, Math.min(68, col.l+14) + tapF*30))+'%,1)';
+    ctx.lineWidth = 1.6 + tapF*2.4; ROCK_VEINS.forEach(line);
+    ctx.restore();
+    /* the ring that spreads from the foot of the crystal after a tap */
+    if(tapF > 0.02 && !reduce){
+      const k = 1 - tapF;
+      ctx.save(); ctx.globalAlpha = tapF; ctx.shadowColor = mid+'1)'; ctx.shadowBlur = 20;
+      ctx.beginPath(); ctx.ellipse(cx, H0+0.10*u, (0.35+0.6*k)*u, (0.08+0.14*k)*u, 0, 0, Math.PI*2);
+      ctx.strokeStyle = 'hsla('+col.h+','+col.s+'%,'+shardL(85)+'%,1)'; ctx.lineWidth = 3*(1-k)+1; ctx.stroke(); ctx.restore();
+    }
+    /* crystal buds growing out of the rock */
+    ROCK_BUDS.forEach(q => {
+      const x = cx+q[0]*u, y = H0+q[1]*u, r = q[2]*u;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(q[3]);
+      ctx.shadowColor = mid+'1)'; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.moveTo(0,-r*3.2); ctx.lineTo(r*0.75,-r*0.4); ctx.lineTo(r*0.55,0); ctx.lineTo(0,0); ctx.closePath();
+      ctx.fillStyle = mid+'0.95)'; ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.moveTo(0,-r*3.2); ctx.lineTo(-r*0.75,-r*0.4); ctx.lineTo(-r*0.55,0); ctx.lineTo(0,0); ctx.closePath();
+      ctx.fillStyle = 'hsla('+col.h+','+col.s+'%,'+shardL(Math.max(18, col.l-12))+'%,0.95)'; ctx.fill();
+      ctx.strokeStyle = 'hsla('+col.h+','+sat+'%,'+shardL(Math.min(68, col.l+14))+'%,0.8)'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(0,-r*3.2); ctx.lineTo(0,0); ctx.stroke();
+      ctx.restore(); });
+    /* sparks drifting up from the veins */
+    if(!reduce && !S.paused){
+      ctx.save(); ctx.shadowColor = 'hsla('+col.h+','+col.s+'%,60%,1)'; ctx.shadowBlur = 8;
+      ctx.fillStyle = 'hsla('+col.h+','+sat+'%,'+shardL(66)+'%,1)';
+      ROCK_SPARKS.forEach((p,i) => {
+        const ph = (tick*0.25 + i*0.37) % 1;
+        const x = cx + (p[0] + Math.sin(i*3+ph*6)*0.02)*u, y = H0 + (p[1] - ph*0.45)*u;
+        ctx.globalAlpha = (1-ph)*0.9; ctx.beginPath(); ctx.arc(x, y, 2.2+(i%3)*0.7, 0, Math.PI*2); ctx.fill(); });
+      ctx.restore();
+    }
+    /* the lit rim along the top */
+    ctx.save(); ctx.shadowColor = 'hsla('+col.h+','+col.s+'%,60%,1)'; ctx.shadowBlur = 12 + tapF*30;
+    P(ROCK_TOP);
+    ctx.strokeStyle = 'hsla('+col.h+','+sat+'%,'+shardL(Math.min(64, col.l+10))+'%,0.95)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+  }
 
   function draw(dt){
     tick += dt;
@@ -4582,11 +4933,7 @@
     if(!reduce) drawDust(dt, col);
     drawSeaFx(dt);
 
-    ctx.beginPath();
-    ctx.ellipse(cx, baseY+6, unit*0.62, unit*0.14, 0, 0, Math.PI*2);
-    ctx.fillStyle = skin.rock; ctx.fill();
-    ctx.strokeStyle = 'hsla('+col.h+','+col.s+'%,'+shardL(col.l)+'%,'+(skin.dark?0.20:0.14)+')';
-    ctx.lineWidth = 1.4; ctx.stroke();
+    drawRock(cx, baseY, unit, col);
 
     const frozen = S.paused;
     const breathe = (reduce||frozen)?0:Math.sin(tick*1.4)*0.012;
@@ -4636,6 +4983,7 @@
       ctx.globalAlpha = 1;
     }
     if(pulse > 0) pulse = Math.max(0, pulse - dt*3.2);
+    if(tapGlow > 0) tapGlow = Math.max(0, tapGlow - dt/0.7);
   }
 
   function drawShard(x,y,ang,len,wid,col,i){
@@ -4665,6 +5013,65 @@
     ctx.restore();
   }
 
+  /* 1.7: a small dark sign inside the orb, so the kinds differ by shape
+     too (▶ = a video can add to it) */
+  function drawOrbMark(m, x, y, r, c){
+    ctx.save();
+    ctx.fillStyle = ctx.strokeStyle = 'rgba(16,12,8,.9)';
+    ctx.lineWidth = 2.8; ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if(m === 'gift'){
+      /* a present: box, lid, ribbon and bow */
+      ctx.fillRect(x - r*0.52, y - r*0.08, r*1.04, r*0.68);
+      ctx.fillRect(x - r*0.64, y - r*0.34, r*1.28, r*0.24);
+      ctx.fillStyle = c; ctx.fillRect(x - r*0.09, y - r*0.34, r*0.18, r*0.94);
+      ctx.beginPath(); ctx.ellipse(x - r*0.24, y - r*0.50, r*0.22, r*0.13, -0.5, 0, Math.PI*2);
+      ctx.moveTo(x + r*0.46, y - r*0.50);
+      ctx.ellipse(x + r*0.24, y - r*0.50, r*0.22, r*0.13, 0.5, 0, Math.PI*2); ctx.stroke();
+    }else if(m === 'clover'){
+      /* a four-leaf clover */
+      for(const a of [0, Math.PI/2, Math.PI, Math.PI*1.5]){
+        const lx = x + Math.cos(a + Math.PI/4)*r*0.30, ly = y - r*0.10 + Math.sin(a + Math.PI/4)*r*0.30;
+        ctx.beginPath(); ctx.arc(lx, ly, r*0.27, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.moveTo(x, y - r*0.05); ctx.quadraticCurveTo(x + r*0.10, y + r*0.40, x + r*0.32, y + r*0.66); ctx.stroke();
+    }else if(m === 'star'){
+      /* a big five-pointed star with a light edge, easy to read */
+      for(let i=0;i<10;i++){ const a = i*Math.PI/5 - Math.PI/2, q = i%2 ? r*0.40 : r*0.92;
+        ctx.lineTo(x + Math.cos(a)*q, y + r*0.06 + Math.sin(a)*q); }
+      ctx.closePath(); ctx.fill();
+      ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,250,230,.9)'; ctx.stroke();
+    }else if(m === 'flag'){
+      ctx.moveTo(x - r*0.40, y + r*0.62); ctx.lineTo(x - r*0.40, y - r*0.62);
+      ctx.lineTo(x + r*0.55, y - r*0.36); ctx.lineTo(x - r*0.40, y - r*0.08); ctx.stroke();
+    }else if(m === 'wave'){
+      for(const dy of [-0.28, 0.28]){
+        ctx.moveTo(x - r*0.62, y + r*dy);
+        ctx.quadraticCurveTo(x - r*0.31, y + r*(dy-0.32), x, y + r*dy);
+        ctx.quadraticCurveTo(x + r*0.31, y + r*(dy+0.32), x + r*0.62, y + r*dy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  /* 1.7: the orb's name under it, so every kind can be told apart at a
+     glance — by word, not only by colour or mark */
+  function drawOrbName(o, r){
+    const t = L.events[o.id]; if(!t) return;
+    const fsz = Math.round(12*FS[fsIndex]);
+    ctx.save();
+    ctx.font = '700 '+fsz+'px system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const w = ctx.measureText(t[0]).width + fsz*1.1, h = fsz*1.7;
+    let x = Math.max(w/2 + 4, Math.min(W - w/2 - 4, o.x)), y = o.y + r*2.4 + h/2;
+    ctx.fillStyle = skin.dark ? 'rgba(10,8,6,.78)' : 'rgba(255,255,255,.9)';
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x-w/2, y-h/2, w, h, h/2) : ctx.rect(x-w/2, y-h/2, w, h); ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = o.color; ctx.stroke();
+    ctx.fillStyle = skin.dark ? o.color : '#1A1610';
+    ctx.fillText(t[0], x, y + 0.5);
+    ctx.restore();
+  }
+
   function drawOrb(dt){
     const o = orb;
     o.life -= dt;
@@ -4690,6 +5097,8 @@
     ctx.beginPath();
     ctx.arc(o.x,o.y,r*2.0,tick*2.2,tick*2.2+Math.PI*1.35);
     ctx.strokeStyle = o.color; ctx.lineWidth = 2; ctx.stroke();
+    if(o.mark) drawOrbMark(o.mark, o.x, o.y, r, o.color);
+    drawOrbName(o, r);
     ctx.restore();
   }
 
@@ -4717,10 +5126,32 @@
      events / popups
      ================================================================ */
 
+  /* 1.7: eight kinds. w is how often each comes (out of the total of
+     those that can come now); a mark and the name tell them apart
+     without colour: a gift box (the two a video can add to), a star, a flag, waves */
+  const ORB = {
+    lode:{w:22, c:'#F2C673'}, echo:{w:22, c:'#C29CF2'}, visitor:{w:22, c:'#7FE6E0'},
+    treasure:{w:16, c:'#F2925C', mark:'gift'}, luck:{w:16, c:'#8EDC74', mark:'gift'},
+    gold:{w:4, c:'#FFE27A', mark:'star'},
+    short:{w:8, c:'#8FB4D9', mark:'flag', ok:() => S.exp.some(t => t > Date.now())},
+    ley:{w:8, c:'#86E3C4', mark:'wave', ok:() => leyOpen(stageIndex())}
+  };
+  const ORB_VID_MAX = 10;
+  function orbVidLeft(){
+    const k = todayKey();
+    if(S.ovDay !== k){ S.ovDay = k; S.ovUsed = 0; }
+    return Math.max(0, ORB_VID_MAX - (S.ovUsed||0));
+  }
+  function pickOrb(){
+    const ids = Object.keys(ORB).filter(k => !ORB[k].ok || ORB[k].ok());
+    let r = Math.random() * ids.reduce((a,k) => a + ORB[k].w, 0);
+    for(const k of ids){ r -= ORB[k].w; if(r < 0) return k; }
+    return ids[0];
+  }
   function spawnOrb(){
-    const id = EVENT_IDS[Math.floor(Math.random()*EVENT_IDS.length)];
+    const id = pickOrb();
     const fromLeft = Math.random() < 0.5;
-    orb = {id, color:EVENT_COLOR[id], r:13,
+    orb = {id, color:ORB[id].c, mark:ORB[id].mark, r:15,
       x: fromLeft ? -40 : W+40, baseY: H*(0.20+Math.random()*0.34), y:0,
       vx:(fromLeft?1:-1)*(W+120)/ORB_CROSS, phase:Math.random()*6.28, life:ORB_LIFE};
     orb.y = orb.baseY;
@@ -4732,10 +5163,26 @@
     const t = L.events[id];
     let sub = t[1];
     S.events++;
+    let offer = null;
     if(id === 'echo'){
       echoUntil = Date.now()+echoMs();
       /* the line names the length; with research it is longer */
       sub = sub.replace('30', String(Math.round(echoMs()/1000)));
+    }else if(id === 'gold'){
+      goldUntil = Date.now() + 20000;
+    }else if(id === 'short'){
+      const now = Date.now();
+      S.exp = S.exp.map(t => t > now ? now : t);
+    }else if(id === 'ley'){
+      S.ley += 1;
+    }else if(id === 'luck'){
+      addDouble(10);
+      offer = {main:L.luck30Btn, ad:'luck', give(){ addDouble(20); }};
+    }else if(id === 'treasure'){
+      const gain = Math.max(tapPower()*600, baseRate()*1800, 100);
+      addCrystals(gain);
+      sub += '<br>' + L.gainLine(fmt(gain));
+      offer = {main:L.tr3Btn, ad:'treasure', give(){ addCrystals(gain*2); }, more:fmt(gain*3)};
     }else{
       const gain = Math.max(tapPower()*(id==='lode'?60:120), baseRate()*(id==='lode'?90:190), 100);
       S.c += gain; S.total += gain; S.grand += gain;
@@ -4745,9 +5192,24 @@
     burst(x,y,9e9,color);
     pops.push({x, y:y-10, life:1.3, txt:'!', c:color});
     sub += seaLine(seaAdd('orb'));
-    showBig(L.evKicker, t[0], sub, color);
     questAdd('orb', 1);
     orb = null; orbTimer = afterOrbGap();
+    /* 1.7: a video can add to it — always optional. Orb videos have a
+       limit of their own, ten a day, apart from the Bonus tab's ten. With
+       none left, or no videos at all, it is just the plain bonus */
+    if(offer && videoOK() && orbVidLeft() > 0){
+      queueCard(() => openCard({
+        kicker:L.evKicker, title:t[0], body:'<p>'+supWrap(sub)+'</p>',
+        main:offer.main, alt:L.takeBtn, note:L.orbVidNote, ad:offer.ad,
+        done(){
+          if(!this.doubled) return;
+          orbVidLeft(); S.ovUsed = (S.ovUsed||0) + 1;
+          offer.give(); save(); refresh();
+          showBig(L.rwKicker, t[0], offer.more ? L.gainLine(offer.more) : t[1].replace('10', '30'), color);
+        }}));
+    }else{
+      showBig(L.evKicker, t[0], sub, color);
+    }
     refresh(); save();
   }
 
@@ -4868,6 +5330,23 @@
       qty.appendChild(b);
     }
     listMine.appendChild(qty);
+    /* 1.7: which buildings "Buy all" may buy */
+    {
+      const d = document.createElement('details');
+      d.className = 'ba-pick'; d.id = 'baPick';
+      d.innerHTML = '<summary>'+L.buyAllPick+'</summary><p class="quiet">'+L.buyAllPickNote+'</p>'+
+        '<div class="opt-grid" id="baGrid"></div>';
+      if(baOpen) d.open = true;
+      d.addEventListener('toggle', () => { baOpen = d.open; baKey = ''; refreshBaPick(); });
+      d.querySelector('#baGrid').addEventListener('click', e => {
+        const b = e.target.closest('[data-ba]'); if(!b) return;
+        const id = b.dataset.ba;
+        if(S.noBuy[id]) delete S.noBuy[id]; else S.noBuy[id] = 1;
+        save(); baKey = ''; refresh();
+      });
+      listMine.appendChild(d);
+      baKey = '';
+    }
 
     /* the Bonus tab: the daily gift calendar on top (always, also on the
        web), then the video bonuses when ads are on */
@@ -5021,6 +5500,13 @@
         '<h3>'+L.sizeTitle+'</h3><p>'+L.sizeBody+'</p>'+
         '<div class="opt-grid">'+sizeOpts+'</div>'+
       '</div>'+
+      /* 1.7 */
+      '<div class="card" id="nfCard">'+
+        '<h3>'+L.nfTitle+'</h3><p>'+L.nfBody+'</p>'+
+        '<div class="opt-grid">'+L.nfOpts.map((t,i) =>
+          '<button class="opt" data-nf="'+i+'" aria-pressed="'+(i===numFmt)+'"><span class="tickbox"></span>'+
+          '<span><span class="nf-txt">'+t+'</span><span class="nf-ex">'+supWrap(fmtAs(4.56e13, i))+'</span></span></button>').join('')+'</div>'+
+      '</div>'+
       '<div class="card">'+
         '<h3>'+L.skinTitle+'</h3><p>'+L.skinBody+'</p>'+
         '<div class="opt-grid" id="skinGrid"></div>'+
@@ -5078,6 +5564,12 @@
         '<h3>'+L.notifyTitle+'</h3><p>'+L.notifyBody+'</p>'+
         '<div class="btn-row"><button class="mini" id="btnNotify">'+L.notifyBtn+'</button></div>'+
       '</div>' : '')+
+      /* 1.7: rating, only where there is an App Store page to rate */
+      (Native.on ?
+      '<div class="card">'+
+        '<h3>'+L.rvTitle+'</h3><p>'+L.rvBody+'</p>'+
+        '<div class="btn-row"><a class="mini" href="'+RATE_URL+'" target="_blank" rel="noopener">'+L.rvBtn+'</a></div>'+
+      '</div>' : '')+
       /* Last card in the menu, so the legal text is always in the same
          place however long the rest of the list grows. The licence link
          only means anything inside the App Store build, so on the web the
@@ -5099,6 +5591,8 @@
 
     listMenu.querySelectorAll('[data-fs]').forEach(b =>
       b.addEventListener('click', () => applyFs(+b.dataset.fs)));
+    listMenu.querySelectorAll('[data-nf]').forEach(b =>
+      b.addEventListener('click', () => setNumFmt(+b.dataset.nf)));
     fillSkins();
     titleKey = ''; titleListKey = '';
     $('titleGrid').addEventListener('click', e => {
@@ -5120,6 +5614,7 @@
 
   function applyStaticText(){
     document.documentElement.lang = langDef().html;
+    paintWide();
     $('lblCrystals').textContent = L.crystals;
     $('tabMineLabel').textContent = L.tabMine;
     $('tabCoreLabel').textContent = L.tabCore;
@@ -5874,6 +6369,10 @@
     const gd = S.garden; let got = 0, n = 0;
     gd.g = gd.g.map(v => { while(v >= GARDEN_FULL){ v -= GARDEN_FULL; gd.grown++; n++; got += 1 + (gd.grown % 10 === 0 ? 3 : 0); } return v; });
     if(n){ S.ley += got; note(L.gardenTitle, L.gardenDoneTitle, L.gardenDoneSub(got), '#7FE6E0'); }
+    /* 1.7: the second, last time the app asks for a rating — when a
+       crystal has grown in the garden, about two weeks of play in. iOS
+       still decides whether the small sheet shows */
+    if(n && Native.on && !S.rv2){ S.rv2 = true; setTimeout(() => Native.review(), 6000); }
     return n;
   }
   function gardenTick(si){
@@ -6050,9 +6549,22 @@
   }
 
   /* ---- buy all: the cheapest next copy, again and again ---- */
-  function buyAllList(){
-    return TAPS.map(d => [d, 'tap']).concat(GENS.map(d => [d, 'gen']))
+  const buyAllShown = () => TAPS.map(d => [d, 'tap']).concat(GENS.map(d => [d, 'gen']))
       .filter(x => !(x[0].need && S.grand < x[0].need && ownedOf(x[0], x[1]) === 0));
+  /* 1.7: less what the player has unticked */
+  function buyAllList(){
+    return buyAllShown().filter(x => !S.noBuy[x[0].id]);
+  }
+  const itemName = x => (x[1] === 'tap' ? L.taps : L.gens)[x[0].id][0];
+  let baOpen = false, baKey = '';
+  function refreshBaPick(){
+    const g = $('baGrid'); if(!g || !baOpen) return;
+    const list = buyAllShown();
+    const key = langId + list.map(x => x[0].id + (S.noBuy[x[0].id] ? 0 : 1)).join();
+    if(key === baKey) return;
+    baKey = key;
+    g.innerHTML = list.map(x => '<button class="opt" data-ba="'+x[0].id+'" aria-pressed="'+(!S.noBuy[x[0].id])+'">'+
+      '<span class="tickbox"></span>'+itemName(x)+'</button>').join('');
   }
   function buyAllCan(){
     if(S.paused) return false;
@@ -6062,16 +6574,23 @@
     if(S.paused) return;
     const list = buyAllList();
     let n = 0;
+    const got = new Map();
     for(; n < 20000; n++){
       let best = null, bc = Infinity;
       for(const x of list){ const c = costOf(x[0], ownedOf(x[0], x[1])); if(c < bc){ bc = c; best = x; } }
       if(!best || S.c < bc) break;
       S.c -= bc;
       if(best[1] === 'tap') S.taps[best[0].id]++; else S.gens[best[0].id]++;
+      got.set(best, (got.get(best) || 0) + 1);
     }
     if(!n) return;
     questAdd('buy', n);
     Native.haptic('buy');
+    /* 1.7: say what was bought, the most first */
+    const rows = [...got].sort((a,b) => b[1] - a[1]);
+    let sub = rows.slice(0, 3).map(r => itemName(r[0]) + ' ×' + num(r[1])).join('<br>');
+    if(rows.length > 3) sub += '<br>' + L.buyAllMore(rows.length - 3);
+    showBig(L.buyAll, L.buyAllDone, sub, '#7FE6E0');
     refresh(); save();
   }
 
@@ -6204,7 +6723,7 @@
     const gain = tapPower();
     S.c += gain; S.total += gain; S.grand += gain; S.clicks++;
     questAdd('tap', 1);
-    pulse = 1;
+    pulse = 1; tapGlow = 1;
     Native.haptic('tap');
     burst(x,y,gain);
     pops.push({x, y:y-8, life:1.0, txt:'+'+fmt(gain)});
@@ -6223,7 +6742,7 @@
     if(resLevel('moss')) S.gens.moss = 10;     // research: Moss seedlings
     for(let k = 1; k <= lyLv('prep') && k < GENS.length; k++) S.gens[GENS[k].id] = 10;   // ley: ready to dig again
     S.rp += 1;                                 // every rebirth earns a point
-    echoUntil = 0;
+    echoUntil = 0; goldUntil = 0;
     save();
     let sub = L.rebirthDone(fmt(gain), fmtMult());
     if(opened) sub += '<br>' + L.unlockSub(L.stages[seamsOpen()-1]);
@@ -6286,6 +6805,25 @@
     document.addEventListener('fullscreenchange', onFsChange);
     document.addEventListener('webkitfullscreenchange', onFsChange);
   }
+
+  /* 1.7: fold the panel away so the cave fills the screen. Remembered on
+     this device. Choosing a tab opens it again */
+  let wide = false;
+  function setWide(on, keep){
+    wide = !!on;
+    document.querySelector('.main').classList.toggle('folded', wide);
+    document.querySelector('.shop').classList.toggle('folded', wide);
+    paintWide();
+    if(keep !== false) try{ if(wide) localStorage.setItem('cc-wide','1'); else localStorage.removeItem('cc-wide'); }catch(e){}
+  }
+  function paintWide(){
+    $('wideLabel').textContent = wide ? L.wideOff : L.wideOn;
+    $('wideIcon').innerHTML = wide ? '<path d="M6 15l6-6 6 6"/>' : '<path d="M6 9l6 6 6-6"/>';
+    $('wideBtn').setAttribute('aria-pressed', String(wide));
+  }
+  $('wideBtn').addEventListener('click', () => setWide(!wide));
+  for(const k in tabs) tabs[k].addEventListener('click', () => { if(wide) setWide(false); });
+  try{ if(localStorage.getItem('cc-wide') === '1') setWide(true, false); }catch(e){}
 
   $('pauseBtn').addEventListener('click', () => setPaused(!S.paused));
   $('resumeBtn').addEventListener('click', () => setPaused(false));
@@ -6407,7 +6945,8 @@
       if(!d || (typeof d.grand === 'undefined' && typeof d.total === 'undefined')){ toast(L.badCode); return; }
       const keep = {visit:S.visit, sessions:S.sessions, askedNotify:S.askedNotify, dbl:S.dbl,
                     adDay:S.adDay, adUsed:S.adUsed, adcd:S.adcd,
-                    exp:S.exp, quest:S.quest, reviewAsked:S.reviewAsked, bonusSeen:S.bonusSeen};
+                    exp:S.exp, quest:S.quest, reviewAsked:S.reviewAsked, bonusSeen:S.bonusSeen,
+                    noBuy:S.noBuy, rv2:S.rv2, ovDay:S.ovDay, ovUsed:S.ovUsed};
       /* codes from before 1.4 carry no research: keep this device's */
       if(!d.rs) Object.assign(keep, {rs:S.rs, rp:S.rp, seamMax:S.seamMax, expBack:S.expBack});
       const mySea = S.sea, myOwn = S.seaOwn;
@@ -6422,7 +6961,7 @@
       if(!(S.sea.key === mySea.key && S.sea.n > mySea.n)) S.sea = mySea;
       else Object.assign(S.sea, {day:mySea.day, today:mySea.today});
       fillSkins();
-      echoUntil = 0;
+      echoUntil = 0; goldUntil = 0;
       $('importCode').value = '';
       save(); setPaused(S.paused); refresh();
       showBig(L.loadKicker, L.loadTitle, L.loadSub(fmt(S.grand)), '#7FE6E0');
@@ -6441,10 +6980,10 @@
       const keep = {visit:S.visit, sessions:S.sessions, askedNotify:S.askedNotify,
                     adDay:S.adDay, adUsed:S.adUsed, adcd:S.adcd,
                     quest:S.quest, reviewAsked:S.reviewAsked, bonusSeen:S.bonusSeen,
-                    sea:S.sea, seaOwn:S.seaOwn};
+                    sea:S.sea, seaOwn:S.seaOwn, rv2:S.rv2, ovDay:S.ovDay, ovUsed:S.ovUsed};
       applyData({}); S.cores = 0; Object.assign(S, keep);
       if(!S.quest.done) S.quest.day = '';
-      echoUntil = 0;
+      echoUntil = 0; goldUntil = 0;
       try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
       setPaused(false); refresh(); toast(L.wipeDone);
     });
@@ -6506,6 +7045,19 @@
     useReward(id);
     save(); refresh();
     showBig(L.rwKicker, t[0], sub, '#7FE6E0');
+  }
+
+  /* 1.7: the App Store's "write a review" page. Inside the app a web
+     link is handed to the system, which opens the App Store */
+  const RATE_URL = 'https://apps.apple.com/app/id6814801361?action=write-review';
+  function setNumFmt(i){
+    numFmt = (i === 1 || i === 2) ? i : 0;
+    try{ if(numFmt) localStorage.setItem('cc-nf', String(numFmt)); else localStorage.removeItem('cc-nf'); }catch(e){}
+    buildAll(); setPaused(S.paused); refresh(); refreshShare();
+    selectTab('menu');
+    const c = $('nfCard'), b = c && c.querySelector('[data-nf="'+numFmt+'"]');
+    if(c) c.scrollIntoView({block:'center'});
+    if(b) b.focus({preventScroll:true});
   }
 
   /* 'test' is remembered; anything else clears the key so the page
@@ -6706,6 +7258,7 @@
     refreshTitles(si);
     const ba = $('btnBuyAll');
     if(ba) ba.disabled = !buyAllCan();
+    refreshBaPick();
     refreshExpRow();
     for(const k in resRows){
       const r = resRows[k], d = r.def, lv = resLevel(k);
@@ -6846,6 +7399,7 @@
     applySkin(wantSkin, false);
     let fi = 1;
     try{ const v = localStorage.getItem('cc-fs'); if(v !== null) fi = +v; }catch(e){}
+    try{ const v = +localStorage.getItem('cc-nf'); if(v === 1 || v === 2) numFmt = v; }catch(e){}
 
     Ads.init();
     if(hot && hot.state){
