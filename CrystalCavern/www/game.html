@@ -143,6 +143,10 @@
   }
   #cv{display:block;width:100%;height:100%;touch-action:manipulation}
   .stage{-webkit-user-select:none;user-select:none}
+  /* 1.7: a long press on a tab or button selected its word and showed the
+     copy handles (found in TestFlight). Buttons are for pressing, not
+     for copying; the save code and other text fields are left alone */
+  button,.tab,.tabs,.chip,.qty,.opt,.item,.stage-tools,.big-btn,.mini,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   /* 1.4.1: a quick second tap anywhere is a tap, never a zoom
      (two-finger zoom still works in a browser) */
   html,body{touch-action:manipulation}
